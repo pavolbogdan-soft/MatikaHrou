@@ -70,3 +70,6 @@ if (-not $changelog.Contains($heading)) {
 }
 
 Write-Host 'Version check passed.'
+# git show above may have left a non-zero $LASTEXITCODE (no csproj on base), which the
+# GitHub Actions pwsh wrapper would turn into a failure. The check passed, so exit cleanly.
+exit 0
