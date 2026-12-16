@@ -3,36 +3,66 @@ using System.Collections.Generic;
 
 namespace MatikaHrou.Logic;
 
-/// <summary>Vyberá úlohy podľa zvoleného režimu a stráži, aby sa v kole neopakovali.</summary>
+/// <summary>Vyberá úlohy podľa zvoleného režimu. V kole sa úloha nezopakuje a prednosť majú úlohy,
+/// ktoré sa podľa histórie dlho neukázali alebo sa ukázali najmenej.</summary>
 public sealed class TaskGenerator
 {
+    /// <summary>Koľko kandidátov skúsime, kým vezmeme najmenej videnú úlohu.</summary>
+    private const int Candidates = 30;
+
     private readonly Random _rng;
     private readonly ArithmeticGenerator _arithmetic;
     private readonly GeometryGenerator _geometry;
     private readonly HashSet<string> _used = new();
 
-    public TaskGenerator(GameSettings settings, Random? rng = null)
+    public TaskGenerator(GameSettings settings, Random? rng = null, TaskHistory? history = null)
     {
         _rng = rng ?? new Random();
         _arithmetic = new ArithmeticGenerator(_rng, settings);
         _geometry = new GeometryGenerator(_rng, settings);
+        History = history ?? new TaskHistory();
     }
+
+    /// <summary>História zobrazených úloh (ukladá sa medzi spusteniami hry).</summary>
+    public TaskHistory History { get; }
 
     /// <summary>Zabudne použité úlohy (volá sa na začiatku kola).</summary>
     public void Reset() => _used.Clear();
 
     public MathTask Next(GameMode mode)
     {
-        MathTask task = Create(mode);
-        for (int attempt = 0; attempt < 20 && !_used.Add(Key(task)); attempt++)
+        MathTask? best = null;
+        int bestCount = int.MaxValue;
+        for (int attempt = 0; attempt < Candidates; attempt++)
         {
-            task = Create(mode);
+            var task = Create(mode);
+            string key = TaskHistory.KeyOf(task);
+            if (_used.Contains(key))
+            {
+                continue;
+            }
+
+            if (!History.IsRecent(key))
+            {
+                best = task;
+                break;
+            }
+
+            // Všetko nedávne: zapamätáme si najmenej videnú úlohu.
+            int count = History.Count(key);
+            if (count < bestCount)
+            {
+                best = task;
+                bestCount = count;
+            }
         }
 
-        return task;
+        best ??= Create(mode);
+        string bestKey = TaskHistory.KeyOf(best);
+        _used.Add(bestKey);
+        History.Record(bestKey);
+        return best;
     }
-
-    private static string Key(MathTask t) => t.Prompt + "|" + t.Question + "|" + t.CorrectAnswer + "|" + t.Explanation;
 
     private MathTask Create(GameMode mode)
     {

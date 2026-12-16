@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace MatikaHrou.Logic;
 
@@ -50,4 +51,26 @@ public sealed class MathTask
 
     /// <summary>Obrázok k úlohe (len pri geometrii).</summary>
     public ShapeVisual? Visual { get; }
+
+    private static readonly Regex NumericPattern = new(@"^(\d+)\s?(cm²|cm|mm|dm|km|m|kg|g|h|min|°)?$", RegexOptions.CultureInvariant);
+
+    /// <summary>Správna odpoveď ako číslo, ak sa dá napísať na klávesnici (napr. "12 cm" → 12); inak null.</summary>
+    public int? NumericAnswer
+    {
+        get
+        {
+            var match = NumericPattern.Match(CorrectAnswer);
+            return match.Success && int.TryParse(match.Groups[1].Value, out int value) ? value : null;
+        }
+    }
+
+    /// <summary>Jednotka za číslom v odpovedi (napr. " cm"), aby sa dala ukázať pri písaní.</summary>
+    public string AnswerUnit
+    {
+        get
+        {
+            var match = NumericPattern.Match(CorrectAnswer);
+            return match.Success && match.Groups[2].Success ? (match.Groups[2].Value == "°" ? "°" : " " + match.Groups[2].Value) : "";
+        }
+    }
 }

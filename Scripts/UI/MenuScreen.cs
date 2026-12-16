@@ -1,22 +1,27 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using MatikaHrou.Logic;
 
 namespace MatikaHrou.UI;
 
-/// <summary>Hlavné menu: výber režimu a jednoduché nastavenia obtiažnosti.</summary>
+/// <summary>Hlavné menu: výber úrovne obtiažnosti, typu úloh a počtu úloh v kole.</summary>
 public partial class MenuScreen : Control
 {
-    private static readonly int[] RoundSizes = { 5, 10, 15, 20 };
+    private static readonly Color[] LevelColors = UiStyle.LevelColors;
 
     private GameSettings _settings = new();
     private Action<GameMode>? _onStart;
+    private Action? _onSettingsChanged;
+    private readonly List<Button> _levelButtons = new();
+    private readonly List<Control> _levelChecks = new();
 
-    public MenuScreen Setup(GameSettings settings, Action<GameMode> onStart)
+    public MenuScreen Setup(GameSettings settings, Action<GameMode> onStart, Action onSettingsChanged)
     {
         _settings = settings;
         _onStart = onStart;
+        _onSettingsChanged = onSettingsChanged;
         return this;
     }
 
@@ -27,15 +32,19 @@ public partial class MenuScreen : Control
         center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        column.AddThemeConstantOverride("separation", 22);
+        column.AddThemeConstantOverride("separation", 16);
         center.AddChild(column);
 
         column.AddChild(MakeTitle());
-        column.AddChild(UiStyle.MakeLabel("Vyber si, čo chceš trénovať:", 32, UiStyle.TextSoft));
+
+        column.AddChild(UiStyle.MakeLabel("Aká ťažká má byť hra?", 28, UiStyle.TextSoft));
+        column.AddChild(MakeLevels());
+
+        column.AddChild(UiStyle.MakeLabel("Vyber si, čo chceš trénovať:", 28, UiStyle.TextSoft));
 
         var grid = new GridContainer { Columns = 2 };
-        grid.AddThemeConstantOverride("h_separation", 26);
-        grid.AddThemeConstantOverride("v_separation", 26);
+        grid.AddThemeConstantOverride("h_separation", 22);
+        grid.AddThemeConstantOverride("v_separation", 18);
         grid.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         column.AddChild(grid);
 
@@ -44,7 +53,7 @@ public partial class MenuScreen : Control
         grid.AddChild(ModeCard(GameMode.Geometry, null, "Geometria", UiStyle.Orange));
         grid.AddChild(ModeCard(GameMode.Mix, "+ − × :", "Mix všetkého", UiStyle.Purple));
 
-        column.AddChild(MakeSettings());
+        column.AddChild(MakeRoundSize());
     }
 
     private Control MakeTitle()
@@ -58,8 +67,8 @@ public partial class MenuScreen : Control
             CustomMinimumSize = new Vector2(900, 0),
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        title.AddThemeFontSizeOverride("normal_font_size", 104);
-        title.AddThemeConstantOverride("outline_size", 18);
+        title.AddThemeFontSizeOverride("normal_font_size", 88);
+        title.AddThemeConstantOverride("outline_size", 16);
         title.AddThemeColorOverride("font_outline_color", Colors.White);
 
         var colors = new[] { UiStyle.Coral, UiStyle.Orange, UiStyle.Yellow, UiStyle.Green, UiStyle.Teal, UiStyle.Blue, UiStyle.Purple, UiStyle.Pink };
@@ -69,12 +78,118 @@ public partial class MenuScreen : Control
         return title;
     }
 
+    // ---- Úroveň obtiažnosti -------------------------------------------------
+
+    private Control MakeLevels()
+    {
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        row.AddThemeConstantOverride("separation", 14);
+
+        foreach (var profile in DifficultyProfile.All)
+        {
+            var level = profile.Level;
+            var button = UiStyle.MakeButton("", LevelColors[(int)level], 26, new Vector2(226, 100));
+
+            var box = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
+            box.AddThemeConstantOverride("separation", 2);
+            button.AddChild(box);
+            box.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+            var color = LevelColors[(int)level];
+            box.AddChild(UiStyle.MakeLabel(profile.Name, 32, Colors.White, 7, color.Darkened(0.45f)));
+            var description = UiStyle.MakeLabel(profile.Description, 17, Colors.White, 4, color.Darkened(0.45f), wrap: true);
+            description.CustomMinimumSize = new Vector2(200, 0);
+            box.AddChild(description);
+
+            // Fajka v rohu zvolenej úrovne.
+            var check = MakeCheck();
+            button.AddChild(check);
+            _levelChecks.Add(check);
+
+            button.TooltipText = profile.Description;
+            button.Pressed += () => SelectLevel(level);
+            row.AddChild(button);
+            _levelButtons.Add(button);
+        }
+
+        HighlightLevel();
+        return row;
+    }
+
+    private void SelectLevel(Difficulty level)
+    {
+        _settings.Difficulty = level;
+        HighlightLevel();
+        UiStyle.Bounce(_levelButtons[(int)level], 1.1f);
+        _onSettingsChanged?.Invoke();
+    }
+
+    /// <summary>Zvolená úroveň je sýto farebná, má biely rámik a fajku; ostatné sú bledšie.</summary>
+    private void HighlightLevel()
+    {
+        for (int i = 0; i < _levelButtons.Count; i++)
+        {
+            bool selected = i == (int)_settings.Difficulty;
+            var button = _levelButtons[i];
+            var color = selected ? LevelColors[i] : LevelColors[i].Lerp(UiStyle.Grey, 0.6f);
+            UiStyle.StyleButton(button, color, 26);
+            if (selected)
+            {
+                foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed" })
+                {
+                    if (button.GetThemeStylebox(state) is StyleBoxFlat box)
+                    {
+                        var framed = (StyleBoxFlat)box.Duplicate();
+                        framed.BorderColor = Colors.White;
+                        framed.BorderWidthLeft = framed.BorderWidthTop = framed.BorderWidthRight = 6;
+                        framed.BorderWidthBottom = Mathf.Max(framed.BorderWidthBottom, 6);
+                        button.AddThemeStyleboxOverride(state, framed);
+                    }
+                }
+            }
+
+            button.Modulate = selected ? Colors.White : new Color(1, 1, 1, 0.75f);
+            _levelChecks[i].Visible = selected;
+        }
+    }
+
+    /// <summary>Zelený krúžok s fajkou v pravom hornom rohu tlačidla.</summary>
+    private static Control MakeCheck()
+    {
+        var box = new StyleBoxFlat
+        {
+            BgColor = UiStyle.Green,
+            BorderColor = Colors.White,
+            ShadowColor = new Color(0, 0, 0, 0.2f),
+            ShadowSize = 4,
+            AntiAliasing = true,
+        };
+        box.SetBorderWidthAll(4);
+        box.SetCornerRadiusAll(24);
+
+        var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
+        panel.AddThemeStyleboxOverride("panel", box);
+        panel.SetAnchorsPreset(LayoutPreset.TopRight);
+        panel.OffsetLeft = -30;
+        panel.OffsetTop = -16;
+        panel.OffsetRight = 16;
+        panel.OffsetBottom = 30;
+
+        var mark = UiStyle.MakeLabel("✓", 28, Colors.White, 4, UiStyle.Green.Darkened(0.4f));
+        mark.HorizontalAlignment = HorizontalAlignment.Center;
+        mark.VerticalAlignment = VerticalAlignment.Center;
+        panel.AddChild(mark);
+        return panel;
+    }
+
+    // ---- Typ úloh -----------------------------------------------------------
+
     private Button ModeCard(GameMode mode, string? symbol, string caption, Color color)
     {
-        var button = UiStyle.MakeButton("", color, 30, new Vector2(400, 160));
+        var button = UiStyle.MakeButton("", color, 30, new Vector2(400, 132));
 
         var box = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
-        box.AddThemeConstantOverride("separation", 6);
+        box.AddThemeConstantOverride("separation", 4);
         button.AddChild(box);
         box.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
@@ -85,17 +200,19 @@ public partial class MenuScreen : Control
         }
         else
         {
-            box.AddChild(UiStyle.MakeLabel(symbol, 58, Colors.White, 10, color.Darkened(0.45f)));
+            box.AddChild(UiStyle.MakeLabel(symbol, 50, Colors.White, 10, color.Darkened(0.45f)));
         }
 
-        box.AddChild(UiStyle.MakeLabel(caption, 30, Colors.White, 7, color.Darkened(0.45f)));
+        box.AddChild(UiStyle.MakeLabel(caption, 28, Colors.White, 7, color.Darkened(0.45f)));
 
         button.Pressed += () => _onStart?.Invoke(mode);
         button.MouseEntered += () => UiStyle.Bounce(button, 1.05f);
         return button;
     }
 
-    private Control MakeSettings()
+    // ---- Počet úloh -----------------------------------------------------------
+
+    private Control MakeRoundSize()
     {
         var panel = UiStyle.MakePanel(0.8f);
         panel.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -104,56 +221,19 @@ public partial class MenuScreen : Control
         row.AddThemeConstantOverride("separation", 14);
         panel.AddChild(row);
 
-        // Počty do 10 / 20 / 50 / 100
-        row.AddChild(UiStyle.MakeLabel("Počty do:", 26, UiStyle.TextSoft));
-        var sumButton = UiStyle.MakeButton(_settings.MaxSum.ToString(), UiStyle.Coral, 26, new Vector2(90, 56));
-        sumButton.Pressed += () =>
-        {
-            var options = GameSettings.MaxSumOptions;
-            int idx = Array.IndexOf(options, _settings.MaxSum);
-            _settings.MaxSum = options[(idx + 1) % options.Length];
-            sumButton.Text = _settings.MaxSum.ToString();
-            UiStyle.Bounce(sumButton);
-        };
-        row.AddChild(sumButton);
-
-        row.AddChild(Spacer());
-
-        // Násobenie do 2..10
-        row.AddChild(UiStyle.MakeLabel("Násobenie do:", 26, UiStyle.TextSoft));
-        var factorLabel = UiStyle.MakeLabel(_settings.MaxFactor.ToString(), 32, UiStyle.Text);
-        factorLabel.CustomMinimumSize = new Vector2(48, 0);
-        var minus = UiStyle.MakeButton("−", UiStyle.Teal, 28, new Vector2(56, 56));
-        var plus = UiStyle.MakeButton("+", UiStyle.Teal, 28, new Vector2(56, 56));
-        minus.Pressed += () => ChangeFactor(-1, factorLabel);
-        plus.Pressed += () => ChangeFactor(+1, factorLabel);
-        row.AddChild(minus);
-        row.AddChild(factorLabel);
-        row.AddChild(plus);
-
-        row.AddChild(Spacer());
-
-        // Počet úloh v kole
-        row.AddChild(UiStyle.MakeLabel("Úloh:", 26, UiStyle.TextSoft));
-        var roundButton = UiStyle.MakeButton(_settings.TasksPerRound.ToString(), UiStyle.Blue, 26, new Vector2(80, 56));
+        row.AddChild(UiStyle.MakeLabel("Počet úloh v kole:", 26, UiStyle.TextSoft));
+        var roundButton = UiStyle.MakeButton(_settings.TasksPerRound.ToString(), UiStyle.Blue, 26, new Vector2(80, 52));
         roundButton.Pressed += () =>
         {
-            int idx = Array.IndexOf(RoundSizes, _settings.TasksPerRound);
-            _settings.TasksPerRound = RoundSizes[(idx + 1) % RoundSizes.Length];
+            var sizes = GameSettings.RoundSizes;
+            int idx = Array.IndexOf(sizes, _settings.TasksPerRound);
+            _settings.TasksPerRound = sizes[(idx + 1) % sizes.Length];
             roundButton.Text = _settings.TasksPerRound.ToString();
             UiStyle.Bounce(roundButton);
+            _onSettingsChanged?.Invoke();
         };
         row.AddChild(roundButton);
 
         return panel;
     }
-
-    private void ChangeFactor(int delta, Label label)
-    {
-        _settings.MaxFactor = Mathf.Clamp(_settings.MaxFactor + delta, GameSettings.MinFactor, GameSettings.MaxFactorLimit);
-        label.Text = _settings.MaxFactor.ToString();
-        UiStyle.Bounce(label, 1.3f);
-    }
-
-    private static Control Spacer() => new Control { CustomMinimumSize = new Vector2(18, 0) };
 }
