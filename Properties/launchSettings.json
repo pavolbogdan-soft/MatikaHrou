@@ -1,0 +1,18 @@
+{
+  "profiles": {
+    "Hra": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Tools\\Godot\\Godot_v4.8-stable_mono_win64\\Godot_v4.8-stable_mono_win64.exe",
+      "commandLineArgs": "--path .",
+      "workingDirectory": ".",
+      "nativeDebugging": false
+    },
+    "Editor": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Tools\\Godot\\Godot_v4.8-stable_mono_win64\\Godot_v4.8-stable_mono_win64.exe",
+      "commandLineArgs": "--path . --editor",
+      "workingDirectory": ".",
+      "nativeDebugging": false
+    }
+  }
+}

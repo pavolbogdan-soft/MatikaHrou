@@ -1,0 +1,19 @@
+# Godot
+.godot/
+.import/
+export.cfg
+export_credentials.cfg
+*.translation
+
+# .NET
+.mono/
+bin/
+obj/
+data_*/
+mono_crash.*.json
+*.user
+.vs/
+.idea/
+
+# Exporty hry
+build/
