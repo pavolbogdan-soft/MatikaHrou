@@ -17,7 +17,8 @@ Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou
 - Pestrejšie úlohy na každej úrovni: chýbajúce číslo už aj na Ľahkom, príklady na dva kroky už aj na Ťažkom.
 - Nové typy úloh primiešané k počítaniu podľa úrovne: porovnávanie so znamienkami <, > a = (Ľahké, Stredné), číselné rady (všetky úrovne, pri Mudrcovi aj dvojnásobky a rastúce rozdiely), zaokrúhľovanie na desiatky a stovky (Ťažké, Expert), stovky, desiatky a jednotky (Stredné až Expert), dvojnásobok a polovica (Ľahké až Ťažké), premena jednotiek dĺžky, hmotnosti a času (Expert, pri Mudrcovi aj zložené ako 3 m 25 cm).
 - História zobrazených úloh: hra si pamätá posledných 3000 úloh aj po vypnutí (súbor `task_history.txt` v priečinku hry) a prednostne vyberá úlohy, ktoré sa dlho neukázali alebo sa ukázali najmenej.
-- Unit testy pre všetky úrovne a nové typy úloh, vrátane kontroly spodných hraníc, pestrosti úloh a histórie.
+- Voľba „Zátvorky ( )“ v menu: na precvičovanie pridá na každej úrovni úlohy so zátvorkami s číslami primeranými úrovni, napr. 7 − (2 + 3) na Ľahkom. Na Ľahkom len sčítanie a odčítanie, od Stredného aj (a + b) × c. Voľba sa ukladá.
+- Unit testy pre všetky úrovne a nové typy úloh, vrátane kontroly spodných hraníc, pestrosti úloh, histórie a zátvoriek.
 
 ### Zmenené
 - Ručné nastavenia rozsahu počtov a najväčšieho činiteľa v menu nahradil výber úrovne. Počet úloh v kole ostal.

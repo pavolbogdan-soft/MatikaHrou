@@ -38,6 +38,11 @@ public sealed partial class ArithmeticGenerator
     public MathTask AddSub()
     {
         var p = Profile;
+        if (_settings.Parentheses && _rng.NextDouble() < ParenthesesShare)
+        {
+            return Parentheses();
+        }
+
         if (p.AddSubExtras.Count > 0 && _rng.NextDouble() < p.ExtraShare)
         {
             return Extra(p.AddSubExtras[_rng.Next(p.AddSubExtras.Count)]);

@@ -109,6 +109,8 @@ public partial class Main : Control
             _settings.Difficulty = difficulty;
         }
 
+        _settings.Parentheses = (bool)config.GetValue("game", "parentheses", false);
+
         int tasks = (int)config.GetValue("game", "tasks_per_round", _settings.TasksPerRound);
         if (Array.IndexOf(GameSettings.RoundSizes, tasks) >= 0)
         {
@@ -121,6 +123,7 @@ public partial class Main : Control
         var config = new ConfigFile();
         config.SetValue("game", "difficulty", _settings.Difficulty.ToString());
         config.SetValue("game", "tasks_per_round", _settings.TasksPerRound);
+        config.SetValue("game", "parentheses", _settings.Parentheses);
         config.Save(SettingsPath);
     }
 }

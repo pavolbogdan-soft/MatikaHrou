@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using MatikaHrou.Logic;
 
@@ -244,6 +245,8 @@ public partial class GameScreen : Control
             ShowEntry(UiStyle.Text);
         }
 
+        // Znamienka <, > a = sú malé, preto ich zobrazíme väčším písmom.
+        bool signs = _task.Answers.Count > 0 && _task.Answers.All(a => a is "<" or ">" or "=");
         bool longAnswers = false;
         foreach (var a in _task.Answers)
         {
@@ -259,7 +262,7 @@ public partial class GameScreen : Control
             button.Disabled = false;
             button.Modulate = Colors.White;
             button.Rotation = 0;
-            UiStyle.StyleButton(button, AnswerColors[i % AnswerColors.Length], longAnswers ? 34 : 48);
+            UiStyle.StyleButton(button, AnswerColors[i % AnswerColors.Length], signs ? 72 : longAnswers ? 34 : 48);
         }
 
         _feedbackLabel.Text = "";

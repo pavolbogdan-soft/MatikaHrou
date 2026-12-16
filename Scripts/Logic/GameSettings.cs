@@ -9,6 +9,9 @@ public sealed class GameSettings
     /// <summary>Rozsahy a typy úloh pre zvolenú úroveň.</summary>
     public DifficultyProfile Profile => DifficultyProfile.For(Difficulty);
 
+    /// <summary>Precvičovanie zátvoriek: k počítaniu sa primiešajú úlohy so zátvorkami aj na ľahších úrovniach.</summary>
+    public bool Parentheses { get; set; }
+
     /// <summary>Počet úloh v jednom kole.</summary>
     public int TasksPerRound { get; set; } = 10;
 

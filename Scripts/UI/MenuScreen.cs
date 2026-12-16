@@ -153,6 +153,12 @@ public partial class MenuScreen : Control
         }
     }
 
+    private void UpdateParenButton(Button button)
+    {
+        button.Text = _settings.Parentheses ? "✓ Áno" : "Nie";
+        UiStyle.StyleButton(button, _settings.Parentheses ? UiStyle.Green : UiStyle.Grey, 24);
+    }
+
     /// <summary>Zelený krúžok s fajkou v pravom hornom rohu tlačidla.</summary>
     private static Control MakeCheck()
     {
@@ -233,6 +239,22 @@ public partial class MenuScreen : Control
             _onSettingsChanged?.Invoke();
         };
         row.AddChild(roundButton);
+
+        row.AddChild(new Control { CustomMinimumSize = new Vector2(24, 0) });
+
+        // Precvičovanie zátvoriek na akejkoľvek úrovni.
+        row.AddChild(UiStyle.MakeLabel("Zátvorky ( ):", 26, UiStyle.TextSoft));
+        var parenButton = UiStyle.MakeButton("", UiStyle.Grey, 24, new Vector2(110, 52));
+        parenButton.TooltipText = "Pridá úlohy so zátvorkami s číslami podľa zvolenej úrovne.";
+        UpdateParenButton(parenButton);
+        parenButton.Pressed += () =>
+        {
+            _settings.Parentheses = !_settings.Parentheses;
+            UpdateParenButton(parenButton);
+            UiStyle.Bounce(parenButton);
+            _onSettingsChanged?.Invoke();
+        };
+        row.AddChild(parenButton);
 
         return panel;
     }

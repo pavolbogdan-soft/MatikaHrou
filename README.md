@@ -20,7 +20,8 @@ Jednoduchá farebná hra pre deti na precvičovanie matematiky. Postavená na **
 - Hra si pamätá zobrazené úlohy (aj po vypnutí) a vyberá tie, ktoré sa dlho neukázali, aby sa príklady príliš neopakovali.
 - Farebné odpovede, druhý pokus pri chybe, vysvetlenie správneho riešenia, hviezdičky a konfety.
 - Ovládanie myšou alebo klávesmi `1` až `5`, pri úrovni Mudrc `0` až `9`, `Backspace` a `Enter`; `Enter` = ďalej, `Esc` = menu.
-- Hra si pamätá naposledy zvolenú úroveň a počet úloh v kole.
+- Voľba **Zátvorky ( )** pridá na precvičovanie úlohy so zátvorkami na každej úrovni, s číslami podľa úrovne.
+- Hra si pamätá naposledy zvolenú úroveň, počet úloh v kole a voľbu zátvoriek.
 
 ![Výsledky](docs/vysledky.png)
 
