@@ -107,12 +107,13 @@ jobs:
             echo "Release $tag already exists, nothing to publish."
             exit 0
           fi
+          # Release notes = the section of this version from CHANGELOG.md.
+          awk -v h="## [${VERSION}]" 'index($0, h) == 1 {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
+          printf '\n---\n`MatikaHrou-%s-win-x64.zip` – rozbaľ a spusti `MatikaHrou.exe`, netreba nič inštalovať.\n' "$VERSION" >> notes.md
           gh release create "$tag" "MatikaHrou-${VERSION}-win-x64.zip" \
             --target "${{ github.sha }}" \
             --title "Matika hrou ${VERSION}" \
-            --notes "Matika hrou ${VERSION} pre Windows.
-
-          - \`MatikaHrou-${VERSION}-win-x64.zip\` – rozbaľ a spusti \`MatikaHrou.exe\`, netreba nič inštalovať"
+            --notes-file notes.md
 
       - name: Keep only the latest two releases
         run: |

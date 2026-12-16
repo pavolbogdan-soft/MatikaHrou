@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-    Fails when the version in MatikaHrou.csproj is not higher than on the base branch.
+    Fails when the version in MatikaHrou.csproj is not higher than on the base branch
+    or when CHANGELOG.md has no section for it.
 
 .EXAMPLE
     ./tools/check-version.ps1 -BaseRef origin/main
@@ -55,6 +56,16 @@ if ($headVersion -le $baseVersion) {
     $suggested = '{0}.{1}.0' -f $baseVersion.Major, ($baseVersion.Minor + 1)
     $msg = "Version must be higher than $baseVersion. Raise <Version> in $csprojPath (minor bump: $suggested)."
     if ($env:GITHUB_ACTIONS) { Write-Host "::error file=$csprojPath::$msg" }
+    throw $msg
+}
+
+# CHANGELOG.md must describe the new version.
+$changelogPath = 'CHANGELOG.md'
+$changelog = if (Test-Path -LiteralPath $changelogPath) { Get-Content -LiteralPath $changelogPath -Raw } else { '' }
+$heading = '## [{0}]' -f $headVersion
+if (-not $changelog.Contains($heading)) {
+    $msg = "$changelogPath has no section '$heading'. Describe the changes of this PR there."
+    if ($env:GITHUB_ACTIONS) { Write-Host "::error file=$changelogPath::$msg" }
     throw $msg
 }
 

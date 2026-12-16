@@ -15,4 +15,4 @@
 - Testy: `dotnet test tests/MatikaHrou.Tests` (xUnit). Nové generátory úloh musia mať testy.
 - Texty v hre sú po slovensky, pre deti: krátke, zrozumiteľné, povzbudivé.
 - Žiadne externé NuGet balíčky v hre okrem `Godot.NET.Sdk`.
-- Každý PR musí zvýšiť `<Version>` v `MatikaHrou.csproj` oproti `main` (štandardne minor). Po merge CI vytvorí GitHub Release a ponechá len posledné dva.
+- Každý PR musí zvýšiť `<Version>` v `MatikaHrou.csproj` oproti `main` (štandardne minor) a pridať do `CHANGELOG.md` sekciu `## [X.Y.Z] - RRRR-MM-DD` so zmenami (Pridané / Zmenené / Opravené). Po merge CI vytvorí GitHub Release a ponechá len posledné dva.
