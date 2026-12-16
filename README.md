@@ -34,3 +34,10 @@ tests/MatikaHrou.Tests/   unit testy generátora (xUnit)
 ```
 
 Testy: `dotnet test tests/MatikaHrou.Tests`
+
+## Verzie a releasy
+
+- Verzia je v `<Version>` v `MatikaHrou.csproj`.
+- Každý PR musí verziu zvýšiť oproti `main` (štandardne minor: 0.1.0 → 0.2.0). Kontroluje to CI job `version` (`tools/check-version.ps1`).
+- CI job `build` zbuildí solution a spustí testy.
+- Po merge do `main` CI vyexportuje hru pre Windows a vytvorí GitHub Release `vX.Y.Z` so ZIPom. Ponechajú sa len posledné dva releasy (aktuálny + predchádzajúci), staršie sa aj s tagom zmažú.
