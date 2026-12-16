@@ -30,14 +30,14 @@ public static class UiStyle
         return theme;
     }
 
-    public static Label MakeLabel(string text, int size, Color? color = null, int outline = 0, Color? outlineColor = null)
+    public static Label MakeLabel(string text, int size, Color? color = null, int outline = 0, Color? outlineColor = null, bool wrap = false)
     {
         var label = new Label
         {
             Text = text,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            AutowrapMode = wrap ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off,
             MouseFilter = Control.MouseFilterEnum.Ignore,
         };
         label.AddThemeFontSizeOverride("font_size", size);

@@ -73,7 +73,7 @@ public partial class GameScreen : Control
         cardBox.AddThemeConstantOverride("separation", 8);
         _card.AddChild(cardBox);
 
-        _promptLabel = UiStyle.MakeLabel("", 32, UiStyle.TextSoft);
+        _promptLabel = UiStyle.MakeLabel("", 32, UiStyle.TextSoft, wrap: true);
         cardBox.AddChild(_promptLabel);
 
         _questionLabel = UiStyle.MakeLabel("", 96, UiStyle.Text, 12);
@@ -86,7 +86,7 @@ public partial class GameScreen : Control
         feedbackRow.AddThemeConstantOverride("separation", 20);
         column.AddChild(feedbackRow);
 
-        _feedbackLabel = UiStyle.MakeLabel("", 32, UiStyle.Text, 8);
+        _feedbackLabel = UiStyle.MakeLabel("", 30, UiStyle.Text, 8, wrap: true);
         _feedbackLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         feedbackRow.AddChild(_feedbackLabel);
 

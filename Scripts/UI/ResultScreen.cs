@@ -56,7 +56,7 @@ public partial class ResultScreen : Control
             1 => "Dobrý začiatok!",
             _ => "Nevzdávaj sa, skús znova!",
         };
-        column.AddChild(UiStyle.MakeLabel(title, 64, UiStyle.Purple, 14));
+        column.AddChild(UiStyle.MakeLabel(title, 64, UiStyle.Purple, 14, wrap: true));
 
         var stars = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         stars.AddThemeConstantOverride("separation", 18);

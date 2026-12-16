@@ -210,11 +210,12 @@ public sealed class GeometryGenerator
         int a, b, c;
         do
         {
-            a = _rng.Next(2, 13) * 10;
-            b = _rng.Next(2, 13) * 10;
+            // Uhly 30° až 90°, aby bol trojuholník pekný a popisy sa neprekrývali.
+            a = _rng.Next(3, 10) * 10;
+            b = _rng.Next(3, 10) * 10;
             c = 180 - a - b;
         }
-        while (c < 20);
+        while (c < 30 || c > 90);
 
         // Skutočný trojuholník s danými uhlami: A=(0,0), B=(1,0), C nad AB.
         double ra = a * Math.PI / 180, rb = b * Math.PI / 180, rc = c * Math.PI / 180;
@@ -227,13 +228,13 @@ public sealed class GeometryGenerator
         v.Points.AddRange(new[] { pa, pb, pc });
         var centroid = ((pa.Item1 + pb.Item1 + pc.Item1) / 3, (pa.Item2 + pb.Item2 + pc.Item2) / 3);
         void Inside((double X, double Y) p, string text) =>
-            v.Labels.Add(new VisualLabel(p.X + (centroid.Item1 - p.X) * 0.38, p.Y + (centroid.Item2 - p.Y) * 0.38, text));
+            v.Labels.Add(new VisualLabel(p.X + (centroid.Item1 - p.X) * 0.45, p.Y + (centroid.Item2 - p.Y) * 0.45, text));
         Inside(pa, $"{a}°");
         Inside(pb, $"{b}°");
         Inside(pc, "?");
 
         var (answers, index) = Choices.Numeric(_rng, c, new[] { c + 10, c - 10, c + 20, 180 - a, 90 }, 10, 170, Count, "°");
-        return new MathTask(TaskCategory.Geometry, "Súčet uhlov v trojuholníku je 180°. Koľko stupňov má uhol s otáznikom?", "? = ?", answers, index, $"180° {"−"} {a}° {"−"} {b}° = {c}°", v);
+        return new MathTask(TaskCategory.Geometry, "Súčet uhlov v trojuholníku je 180°. Koľko stupňov má uhol s otáznikom?", "Chýbajúci uhol", answers, index, $"180° {"−"} {a}° {"−"} {b}° = {c}°", v);
     }
 
     // ---- Skladanie zo štvorčekov -------------------------------------------
