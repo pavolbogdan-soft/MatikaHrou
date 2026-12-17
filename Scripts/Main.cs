@@ -65,12 +65,12 @@ public partial class Main : Control
     }
 
     public void StartGame(GameMode mode) =>
-        SetScreen(new GameScreen().Setup(mode, _settings, _generator, _confetti, (score, total, mistakes) => ShowResults(mode, score, total, mistakes), ShowMenu));
+        SetScreen(new GameScreen().Setup(mode, _settings, _generator, _confetti, round => ShowResults(mode, round), ShowMenu));
 
-    private void ShowResults(GameMode mode, int score, int total, IReadOnlyList<string> mistakes)
+    private void ShowResults(GameMode mode, RoundResult round)
     {
         SaveHistory();
-        SetScreen(new ResultScreen().Setup(score, total, mistakes, _confetti, () => StartGame(mode), ShowMenu));
+        SetScreen(new ResultScreen().Setup(round, _confetti, () => StartGame(mode), ShowMenu));
     }
 
     public override void _Notification(int what)

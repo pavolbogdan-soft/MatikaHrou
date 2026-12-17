@@ -22,7 +22,7 @@ public partial class GameScreen : Control
     private GameSettings _settings = new();
     private TaskGenerator _generator = null!;
     private Confetti? _confetti;
-    private Action<int, int, IReadOnlyList<string>>? _onFinished;
+    private Action<RoundResult>? _onFinished;
     private Action? _onMenu;
 
     private readonly List<Button> _answerButtons = new();
@@ -50,15 +50,16 @@ public partial class GameScreen : Control
 
     private MathTask _task = null!;
     private int _index;
-    private int _score;
+    private RoundResult _round = new(PlayMode.Practice, 0);
+    private string _lastGiven = "";
+    private bool _recorded;
     private bool _locked;
     private bool _typed;
     private string _entry = "";
     private TaskAttempt _attempt = null!;
     private readonly IdleTimer _idle = new();
-    private readonly List<string> _mistakes = new();
 
-    public GameScreen Setup(GameMode mode, GameSettings settings, TaskGenerator generator, Confetti confetti, Action<int, int, IReadOnlyList<string>> onFinished, Action onMenu)
+    public GameScreen Setup(GameMode mode, GameSettings settings, TaskGenerator generator, Confetti confetti, Action<RoundResult> onFinished, Action onMenu)
     {
         _mode = mode;
         _playMode = settings.PlayMode;
@@ -67,6 +68,7 @@ public partial class GameScreen : Control
         _confetti = confetti;
         _onFinished = onFinished;
         _onMenu = onMenu;
+        _round = new RoundResult(_playMode, settings.TasksPerRound);
         return this;
     }
 
@@ -184,7 +186,7 @@ public partial class GameScreen : Control
         _scoreStar = new StarIcon { CustomMinimumSize = new Vector2(56, 56) };
         bar.AddChild(_scoreStar);
         _scoreLabel = UiStyle.MakeLabel("0", 40, UiStyle.Text, 8);
-        _scoreLabel.CustomMinimumSize = new Vector2(50, 0);
+        _scoreLabel.CustomMinimumSize = new Vector2(80, 0);
         bar.AddChild(_scoreLabel);
 
         // V Testovaní sa počas kola neprezrádza, čo bolo správne; hviezdičky až vo výsledkoch.
@@ -248,6 +250,8 @@ public partial class GameScreen : Control
     {
         _task = _generator.Next(_mode);
         _attempt = new TaskAttempt(_task, _playMode);
+        _recorded = false;
+        _lastGiven = "";
         _locked = false;
         _typed = _settings.Profile.TypedAnswer && _task.NumericAnswer is not null;
         _entry = "";
@@ -415,16 +419,17 @@ public partial class GameScreen : Control
         bool alone = _attempt.SolvedAlone;
         _confetti?.Burst(source.GlobalPosition + source.Size / 2, alone ? 50 : 20);
 
+        RecordResult();
         if (alone)
         {
-            _score++;
-            _scoreLabel.Text = _score.ToString();
             UiStyle.Bounce(_scoreStar, 1.5f);
             SetFeedback($"{Praise[GD.RandRange(0, Praise.Length - 1)]}  {_task.Explanation}", UiStyle.Green.Darkened(0.2f));
         }
         else
         {
-            SetFeedback($"Správne! {_task.Explanation}", UiStyle.Green.Darkened(0.2f));
+            // S pomocou je polovička hviezdičky.
+            UiStyle.Bounce(_scoreStar, 1.25f);
+            SetFeedback($"Správne! Za úlohu s pomocou máš ½ hviezdičky. {_task.Explanation}", UiStyle.Green.Darkened(0.2f));
         }
 
         // Učenie ukáže postup vždy, Skúšanie s učením len keď hráč potreboval pomoc.
@@ -447,6 +452,7 @@ public partial class GameScreen : Control
     /// <summary>Vyhodnotí odpoveď podľa pravidiel režimu (pokusy počíta <see cref="TaskAttempt"/>).</summary>
     private void Submit(bool correct, string given, Control source)
     {
+        _lastGiven = given;
         if (_playMode == PlayMode.Test)
         {
             SubmitTest(correct, given);
@@ -482,15 +488,7 @@ public partial class GameScreen : Control
     {
         _attempt.Submit(correct);
         _locked = true;
-        if (correct)
-        {
-            _score++;
-        }
-        else
-        {
-            string question = _task.Visual is null ? _task.Question : _task.Prompt;
-            _mistakes.Add($"{question}   Tvoja odpoveď: {given}   Správne: {_task.CorrectAnswer}");
-        }
+        RecordResult();
 
         SetFeedback("Zapísané! Ideme ďalej.", UiStyle.TextSoft);
         ScheduleNext(0.9);
@@ -501,6 +499,7 @@ public partial class GameScreen : Control
     {
         _attempt.RevealAnswer();
         _locked = true;
+        RecordResult();
         UpdateHintButton();
         if (_typed)
         {
@@ -516,6 +515,20 @@ public partial class GameScreen : Control
 
         SetFeedback($"Správne je {_task.CorrectAnswer}.", UiStyle.Green.Darkened(0.2f));
         ShowExplanation(NextTask);
+    }
+
+    /// <summary>Zapíše výsledok úlohy do kola (raz za úlohu) a obnoví počet hviezdičiek.</summary>
+    private void RecordResult()
+    {
+        if (_recorded)
+        {
+            return;
+        }
+
+        _recorded = true;
+        string question = _task.Visual is null ? _task.Question : _task.Prompt;
+        _round.Add(new TaskResult(question, _lastGiven, _task.CorrectAnswer, TaskResult.OutcomeOf(_attempt)));
+        _scoreLabel.Text = RoundResult.FormatStars(_round.Stars);
     }
 
     private async void ScheduleNext(double wait)
@@ -589,7 +602,7 @@ public partial class GameScreen : Control
     {
         CloseOverlay();
         string question = _task.Visual is null ? _task.Question : _task.Prompt;
-        var screen = new ExplanationScreen().Setup(question, _task.Steps, _task.CorrectAnswer, () => { CloseOverlay(); then(); });
+        var screen = new ExplanationScreen().Setup(question, _task.Steps, _task.CorrectAnswer, () => { CloseOverlay(); then(); }, _playMode == PlayMode.Learn);
         OpenOverlay(screen, screen.Continue);
     }
 
@@ -656,7 +669,7 @@ public partial class GameScreen : Control
         _index++;
         if (_index >= _settings.TasksPerRound)
         {
-            _onFinished?.Invoke(_score, _settings.TasksPerRound, _mistakes);
+            _onFinished?.Invoke(_round);
             return;
         }
 

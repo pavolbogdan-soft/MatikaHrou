@@ -7,6 +7,7 @@ namespace MatikaHrou.UI;
 
 /// <summary>
 /// Vysvetlenie úlohy krok za krokom, zobrazené nad hrou: zadanie, postup, výsledok a poznámka pre rodičov.
+/// V Učení sa kroky odkrývajú po jednom tlačidlom „Ďalší krok“ (#23).
 /// Tlačidlo „Zapísať iný postup“ je zatiaľ len ukážka (#25).
 /// </summary>
 public partial class ExplanationScreen : Control
@@ -16,9 +17,15 @@ public partial class ExplanationScreen : Control
     private string _answer = "";
     private Action? _onContinue;
     private Label _info = null!;
+    private bool _stepByStep;
+    private int _shown;
+    private readonly List<Label> _stepLabels = new();
+    private Label _result = null!;
+    private Button _next = null!;
 
-    public ExplanationScreen Setup(string question, IReadOnlyList<string> steps, string answer, Action onContinue)
+    public ExplanationScreen Setup(string question, IReadOnlyList<string> steps, string answer, Action onContinue, bool stepByStep = false)
     {
+        _stepByStep = stepByStep && steps.Count > 1;
         _question = question;
         _steps = steps;
         _answer = answer;
@@ -28,6 +35,38 @@ public partial class ExplanationScreen : Control
 
     /// <summary>Zatvorí vysvetlenie a pokračuje ďalšou úlohou (aj tlačidlom Späť).</summary>
     public void Continue() => _onContinue?.Invoke();
+
+    /// <summary>Tlačidlo „Ďalší krok“ odkryje ďalší krok; po poslednom kroku „Rozumiem“ pokračuje.</summary>
+    private void Advance()
+    {
+        if (_shown >= _stepLabels.Count)
+        {
+            Continue();
+            return;
+        }
+
+        ShowSteps(_shown + 1);
+        UiStyle.Bounce(_stepLabels[_shown - 1], 1.05f);
+        if (_result.Visible)
+        {
+            UiStyle.Bounce(_result, 1.1f);
+        }
+    }
+
+    private void ShowSteps(int count)
+    {
+        _shown = count;
+        for (int i = 0; i < _stepLabels.Count; i++)
+        {
+            _stepLabels[i].Visible = i < count;
+            // Najnovší krok je zvýraznený, staršie sú tlmenejšie.
+            _stepLabels[i].AddThemeColorOverride("font_color", _stepByStep && i < count - 1 ? UiStyle.TextSoft : UiStyle.Text);
+        }
+
+        bool done = count >= _stepLabels.Count;
+        _result.Visible = done;
+        _next.Text = done ? "Rozumiem  →" : "Ďalší krok  →";
+    }
 
     public override void _Ready()
     {
@@ -60,9 +99,11 @@ public partial class ExplanationScreen : Control
             var step = UiStyle.MakeLabel($"{i + 1}.  {_steps[i]}", 30, UiStyle.Text, wrap: true);
             step.HorizontalAlignment = HorizontalAlignment.Left;
             steps.AddChild(step);
+            _stepLabels.Add(step);
         }
 
-        column.AddChild(UiStyle.MakeLabel($"Výsledok: {_answer}", 36, UiStyle.Green.Darkened(0.25f), 6));
+        _result = UiStyle.MakeLabel($"Výsledok: {_answer}", 36, UiStyle.Green.Darkened(0.25f), 6);
+        column.AddChild(_result);
 
         var note = UiStyle.MakeLabel(PlayModeRules.ParentNote, 20, UiStyle.TextSoft, wrap: true);
         column.AddChild(note);
@@ -85,9 +126,11 @@ public partial class ExplanationScreen : Control
         };
         buttons.AddChild(other);
 
-        var next = UiStyle.MakeButton("Rozumiem  →", UiStyle.Green, 32, new Vector2(280, 88));
-        next.Pressed += Continue;
-        buttons.AddChild(next);
+        _next = UiStyle.MakeButton("Rozumiem  →", UiStyle.Green, 32, new Vector2(280, 88));
+        _next.Pressed += Advance;
+        buttons.AddChild(_next);
+
+        ShowSteps(_stepByStep ? 1 : _stepLabels.Count);
 
         Modulate = new Color(1, 1, 1, 0);
         CreateTween().TweenProperty(this, "modulate:a", 1.0f, 0.15);
@@ -101,7 +144,11 @@ public partial class ExplanationScreen : Control
             return;
         }
 
-        if (key.Keycode is Key.Enter or Key.KpEnter or Key.Space or Key.Escape)
+        if (key.Keycode is Key.Enter or Key.KpEnter or Key.Space)
+        {
+            Advance();
+        }
+        else if (key.Keycode == Key.Escape)
         {
             Continue();
         }
