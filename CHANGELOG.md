@@ -4,6 +4,16 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [3.4.0] - 2026-12-17
+
+### Pridané
+- Hodnotenie kola podľa režimu (#24): celá hviezdička za úlohu bez pomoci, polovička s nápovedou alebo po chybe, žiadna po ukázaní riešenia. V hre sa ukazujú aj polovičky (napr. 7½), výsledky v Skúšaní s učením a Učení ukážu, koľko úloh dieťa zvládlo samo, s pomocou a s ukázaným riešením.
+- Testovanie (#17): na konci prehľad všetkých úloh so správnou odpoveďou a pri chybe aj s odpoveďou dieťaťa. Zoznam sa dá posúvať prstom.
+- Učenie (#23): postup v okne „Ako na to?“ sa odkrýva po krokoch tlačidlom „Ďalší krok“, výsledok sa ukáže až na konci.
+
+### Zmenené
+- Výsledok kola počíta nová logika `RoundResult` mimo UI, s testami.
+
 ## [3.3.0] - 2026-12-17
 
 ### Pridané
