@@ -5,6 +5,8 @@
 - Commit, push aj otvorenie alebo úprava pull requestu len po výslovnom súhlase vlastníka (Pavol) pre danú zmenu.
 - Platí to aj pre opravy padajúceho CI a pripomienky z review: navrhni opravu, počkaj na súhlas.
 - Nikdy nepushuj priamo do `main`; zmeny idú cez pull request.
+- Commit správy uvádzajú GitHub issue ID (napr. „Refs #14“).
+- Popis PR vychádza zo šablóny `.github/pull_request_template.md`. Každé uzatvárané issue má vlastný riadok „Closes #N“ (nie „Closes #14, #15“), aby sa po merge zatvorili všetky a backlog sedel. Epic a issues, ktoré PR len posúva, uvádzaj ako „Refs #N“.
 
 ## Komunikácia
 - Odpovedaj po slovensky.

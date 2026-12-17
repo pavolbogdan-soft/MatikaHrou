@@ -4,6 +4,14 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [0.5.0] - 2026-12-17
+
+### Pridané
+- Šablóna pull requestu `.github/pull_request_template.md`: každé uzatvárané issue na samostatnom riadku „Closes #N“, epic ako „Refs #N“, kontrola verzie, changelogu, testov a Androidu.
+
+### Zmenené
+- `CLAUDE.md`: commit správy uvádzajú issue ID a popis PR vychádza zo šablóny.
+
 ## [0.4.0] - 2026-12-17
 - Pridané: export preset „Android“ (arm64, APK) v `export_presets.cfg`.
 - Tlačidlo Späť na Androide vráti z hry a z výsledkov do menu.
