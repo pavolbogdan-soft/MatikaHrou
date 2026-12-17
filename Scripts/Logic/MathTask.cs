@@ -21,7 +21,7 @@ public enum GameMode
 /// <summary>Jedna úloha s možnosťami odpovedí.</summary>
 public sealed class MathTask
 {
-    public MathTask(TaskCategory category, string prompt, string question, IReadOnlyList<string> answers, int correctIndex, string explanation, ShapeVisual? visual = null)
+    public MathTask(TaskCategory category, string prompt, string question, IReadOnlyList<string> answers, int correctIndex, string explanation, ShapeVisual? visual = null, IReadOnlyList<string>? steps = null)
     {
         Category = category;
         Prompt = prompt;
@@ -30,7 +30,11 @@ public sealed class MathTask
         CorrectIndex = correctIndex;
         Explanation = explanation;
         Visual = visual;
+        Steps = steps is { Count: > 0 } ? steps : SolutionSteps.Split(explanation);
     }
+
+    /// <summary>Postup riešenia krok za krokom (pre nápovedu a vysvetlenie v režimoch Skúšanie a Učenie).</summary>
+    public IReadOnlyList<string> Steps { get; }
 
     public TaskCategory Category { get; }
 

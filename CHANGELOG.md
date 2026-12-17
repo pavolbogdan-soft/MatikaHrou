@@ -4,8 +4,18 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
-Pravidlá verzií: **patch** pre opravy a drobné zmeny, **minor** pre novú funkciu, **major** pre breaking change (zmena správania alebo ovládania, nekompatibilné uložené dáta či nastavenia, odstránená funkcia). Verzie do 2.3.2 boli spätne prečíslované podľa týchto pravidiel, pôvodné čísla (a tagy na GitHube `v0.x.y`) sú uvedené pri každej sekcii.
+## [3.1.0] - 2026-12-17
 
+### Pridané
+- Postup riešenia krok za krokom pre každú úlohu (#16). Sčítanie a odčítanie cez desiatku sa rozkladá (8 + 5 → 8 + 2 = 10, 10 + 3 = 13), násobilka sa počíta od známeho suseda alebo opakovaným sčítaním. Obrazovka „Ako na to?“ ukazuje tieto kroky.
+- Stupne nápovedy (#15): tip, prvý krok a celý postup s „?“ namiesto výsledku. Nápoveda neprezradí výsledok ani pri porovnávaní, delení so zvyškom či chýbajúcom čísle.
+- Časovač nečinnosti (#19) ako samostatná logika: 7 s, po „Nie“ 5 s, dotyk ho vynuluje. Ponúka nápovedu v Skúšaní s učením aj v Učení.
+- Pravidlá režimov a počítanie pokusov (`PlayModeRules`, `TaskAttempt`) mimo UI, s unit testami (#26).
+
+### Zmenené
+- Hra používa novú logiku namiesto zjednodušených nápoved z prototypu.
+
+Pravidlá verzií: **patch** pre opravy a drobné zmeny, **minor** pre novú funkciu, **major** pre breaking change (zmena správania alebo ovládania, nekompatibilné uložené dáta či nastavenia, odstránená funkcia). Verzie do 2.3.2 boli spätne prečíslované podľa týchto pravidiel, pôvodné čísla (a tagy na GitHube `v0.x.y`) sú uvedené pri každej sekcii.
 ## [3.0.0] - 2026-12-17
 
 Breaking change: správanie hry sa mení podľa zvoleného režimu (napr. v Testovaní bez nápovedy a bez okamžitej spätnej väzby).

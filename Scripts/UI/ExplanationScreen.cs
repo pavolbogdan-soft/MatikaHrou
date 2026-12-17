@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using MatikaHrou.Logic;
 
 namespace MatikaHrou.UI;
 
@@ -10,9 +11,6 @@ namespace MatikaHrou.UI;
 /// </summary>
 public partial class ExplanationScreen : Control
 {
-    /// <summary>Poznámka pre rodičov pri každom vysvetlení.</summary>
-    public const string ParentNote = "Ak ste sa v škole učili iný postup, povedz to rodičom a zapíšte ho do aplikácie.";
-
     private string _question = "";
     private IReadOnlyList<string> _steps = Array.Empty<string>();
     private string _answer = "";
@@ -66,7 +64,7 @@ public partial class ExplanationScreen : Control
 
         column.AddChild(UiStyle.MakeLabel($"Výsledok: {_answer}", 36, UiStyle.Green.Darkened(0.25f), 6));
 
-        var note = UiStyle.MakeLabel(ParentNote, 20, UiStyle.TextSoft, wrap: true);
+        var note = UiStyle.MakeLabel(PlayModeRules.ParentNote, 20, UiStyle.TextSoft, wrap: true);
         column.AddChild(note);
 
         _info = UiStyle.MakeLabel("", 20, UiStyle.Blue, wrap: true);

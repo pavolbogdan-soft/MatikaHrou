@@ -118,7 +118,8 @@ public sealed partial class ArithmeticGenerator
         var preferred = new[] { correct + big, correct - big, correct + 1, correct - 1, correct + 2, correct - 2, correct + 10, correct - 10 };
         var (answers, index) = Choices.Numeric(_rng, correct, preferred, 0, max, Count);
         string prompt = missing ? "Ktoré číslo chýba?" : "Vypočítaj:";
-        return new MathTask(TaskCategory.AddSub, prompt, question, answers, index, $"{a} {op} {b} = {result}");
+        var steps = !crossTen ? null : add ? SolutionSteps.AddCrossingTen(a, b) : SolutionSteps.SubtractCrossingTen(a, b);
+        return new MathTask(TaskCategory.AddSub, prompt, question, answers, index, $"{a} {op} {b} = {result}", steps: steps);
     }
 
     /// <summary>Príklad s dvoma krokmi: a + b − c alebo a − b + c.</summary>
@@ -323,7 +324,7 @@ public sealed partial class ArithmeticGenerator
                 ? new[] { b + 1, b - 1, product, a }
                 : new[] { a + b, product + a, product - a, product + b, product - b, product + 1 };
             var (answers, index) = Choices.Numeric(_rng, correct, preferred, 0, max, Count);
-            return new MathTask(TaskCategory.MulDiv, missing ? "Ktoré číslo chýba?" : "Vypočítaj:", question, answers, index, $"{a} {Times} {b} = {product}");
+            return new MathTask(TaskCategory.MulDiv, missing ? "Ktoré číslo chýba?" : "Vypočítaj:", question, answers, index, $"{a} {Times} {b} = {product}", steps: missing ? null : SolutionSteps.Multiply(a, b));
         }
         else
         {
