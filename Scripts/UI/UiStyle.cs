@@ -53,7 +53,7 @@ public static class UiStyle
     public static PanelContainer MakePlayModeBadge(PlayMode mode, int fontSize = 26) =>
         MakeBadge("Režim:", PlayModeName(mode), PlayModeColor(mode), fontSize);
 
-    /// <summary>Farebný štítok „popis: hodnota“.</summary>
+    /// <summary>Farebný štítok „popis: hodnota“; bez popisu len hodnota (úzky panel v hre).</summary>
     public static PanelContainer MakeBadge(string caption, string value, Color color, int fontSize = 26)
     {
         var box = new StyleBoxFlat
@@ -75,7 +75,11 @@ public static class UiStyle
         var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 8);
         panel.AddChild(row);
-        row.AddChild(MakeLabel(caption, fontSize - 6, Colors.White, 4, color.Darkened(0.45f)));
+        if (caption.Length > 0)
+        {
+            row.AddChild(MakeLabel(caption, fontSize - 6, Colors.White, 4, color.Darkened(0.45f)));
+        }
+
         row.AddChild(MakeLabel(value, fontSize, Colors.White, 6, color.Darkened(0.45f)));
         return panel;
     }
