@@ -16,7 +16,7 @@ Jednoduchá farebná hra pre deti na precvičovanie matematiky. Postavená na **
   | Expert | do 1000, dva kroky (a + b − c) | dvojciferné × jednociferné | obvod a obsah | 5 na výber |
   | Mudrc | slovné úlohy, zátvorky, poradie operácií | rovnice s neznámou, kombinácie | útvar v tvare L | písaním |
 
-- Typy úloh: **Sčítanie a odčítanie**, **Násobenie a delenie**, **Geometria** a **Mix** všetkého. K počítaniu sa podľa úrovne primiešavajú aj porovnávanie, číselné rady, zaokrúhľovanie, stovky/desiatky/jednotky, dvojnásobok a polovica a premena jednotiek.
+- Typy úloh: **Sčítanie a odčítanie**, **Násobenie a delenie**, **Geometria** a **Mix** všetkého. K počítaniu sa podľa úrovne primiešavajú aj porovnávanie, číselné rady, zaokrúhľovanie, stovky/desiatky/jednotky, dvojnásobok a polovica, premena jednotiek, peniaze a výpočet času. V geometrii pribudli hodiny s ručičkami.
 - Hra si pamätá zobrazené úlohy (aj po vypnutí) a vyberá tie, ktoré sa dlho neukázali, aby sa príklady príliš neopakovali.
 - Farebné odpovede, druhý pokus pri chybe, vysvetlenie správneho riešenia, hviezdičky a konfety.
 - Ovládanie myšou alebo klávesmi `1` až `5`, pri úrovni Mudrc `0` až `9`, `Backspace` a `Enter`; `Enter` = ďalej, `Esc` = menu.

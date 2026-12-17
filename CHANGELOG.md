@@ -18,7 +18,9 @@ Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou
 - Nové typy úloh primiešané k počítaniu podľa úrovne: porovnávanie so znamienkami <, > a = (Ľahké, Stredné), číselné rady (všetky úrovne, pri Mudrcovi aj dvojnásobky a rastúce rozdiely), zaokrúhľovanie na desiatky a stovky (Ťažké, Expert), stovky, desiatky a jednotky (Stredné až Expert), dvojnásobok a polovica (Ľahké až Ťažké), premena jednotiek dĺžky, hmotnosti a času (Expert, pri Mudrcovi aj zložené ako 3 m 25 cm).
 - História zobrazených úloh: hra si pamätá posledných 3000 úloh aj po vypnutí (súbor `task_history.txt` v priečinku hry) a prednostne vyberá úlohy, ktoré sa dlho neukázali alebo sa ukázali najmenej.
 - Voľba „Zátvorky ( )“ v menu: na precvičovanie pridá na každej úrovni úlohy so zátvorkami s číslami primeranými úrovni, napr. 7 − (2 + 3) na Ľahkom. Na Ľahkom len sčítanie a odčítanie, od Stredného aj (a + b) × c. Voľba sa ukladá.
-- Unit testy pre všetky úrovne a nové typy úloh, vrátane kontroly spodných hraníc, pestrosti úloh, histórie a zátvoriek.
+- Peniaze (#7): súčet mincí, výdavok v eurách a centoch, premena eur na centy, nákup viacerých kusov, na úrovni Mudrc nákup dvoch vecí s výdavkom z 2 €.
+- Hodiny a čas (#7): ciferník s ručičkami v geometrii (Ľahké celé hodiny, Stredné štvrťhodiny, Ťažké po 5 minútach) a výpočet, koľko minút niečo trvalo (Expert, Mudrc).
+- Unit testy pre všetky úrovne a nové typy úloh, vrátane kontroly spodných hraníc, pestrosti úloh, histórie, zátvoriek, peňazí a hodín.
 
 ### Zmenené
 - Ručné nastavenia rozsahu počtov a najväčšieho činiteľa v menu nahradil výber úrovne. Počet úloh v kole ostal.

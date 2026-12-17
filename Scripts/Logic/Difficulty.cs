@@ -29,6 +29,7 @@ public enum GeometryKind
     SquareSideFromPerimeter,
     CompositePerimeter,
     CompositeArea,
+    Clock,
 }
 
 /// <summary>Ďalšie druhy číselných úloh, ktoré sa primiešavajú k počítaniu.</summary>
@@ -51,6 +52,12 @@ public enum ExtraKind
 
     /// <summary>Premena jednotiek (m, cm, kg, min...).</summary>
     UnitConversion,
+
+    /// <summary>Peniaze: eurá a centy, nákup a výdavok.</summary>
+    Money,
+
+    /// <summary>Koľko minút uplynulo medzi dvoma časmi.</summary>
+    Elapsed,
 }
 
 /// <summary>Čo všetko úroveň obtiažnosti nastavuje: rozsahy čísel, typy úloh a spôsob odpovede.</summary>
@@ -130,8 +137,8 @@ public sealed record DifficultyProfile
             MaxSum = 10,
             MissingShare = 0.15,
             MaxFactor = 5,
-            GeometryKinds = new[] { GeometryKind.ShapeName, GeometryKind.CountCorners, GeometryKind.CountSquares },
-            AddSubExtras = new[] { ExtraKind.Compare, ExtraKind.Sequence },
+            GeometryKinds = new[] { GeometryKind.ShapeName, GeometryKind.CountCorners, GeometryKind.CountSquares, GeometryKind.Clock },
+            AddSubExtras = new[] { ExtraKind.Compare, ExtraKind.Sequence, ExtraKind.Money },
             MulDivExtras = new[] { ExtraKind.DoubleHalf },
             AnswerCount = 3,
         },
@@ -146,8 +153,8 @@ public sealed record DifficultyProfile
             MissingShare = 0.2,
             MaxFactor = 10,
             MinFactor = 2,
-            GeometryKinds = new[] { GeometryKind.ShapeName, GeometryKind.CountCorners, GeometryKind.CountSquares, GeometryKind.MissingSquares, GeometryKind.AngleType },
-            AddSubExtras = new[] { ExtraKind.Compare, ExtraKind.Sequence, ExtraKind.PlaceValue },
+            GeometryKinds = new[] { GeometryKind.ShapeName, GeometryKind.CountCorners, GeometryKind.CountSquares, GeometryKind.MissingSquares, GeometryKind.AngleType, GeometryKind.Clock },
+            AddSubExtras = new[] { ExtraKind.Compare, ExtraKind.Sequence, ExtraKind.PlaceValue, ExtraKind.Money },
             MulDivExtras = new[] { ExtraKind.DoubleHalf },
             AnswerCount = 4,
         },
@@ -163,8 +170,8 @@ public sealed record DifficultyProfile
             MaxFactor = 10,
             MinFactor = 3,
             RemainderShare = 0.4,
-            GeometryKinds = new[] { GeometryKind.RectanglePerimeter, GeometryKind.TrianglePerimeter, GeometryKind.PolylineLength, GeometryKind.MissingSquares, GeometryKind.AngleType, GeometryKind.TriangleMissingAngle },
-            AddSubExtras = new[] { ExtraKind.Sequence, ExtraKind.Rounding, ExtraKind.PlaceValue },
+            GeometryKinds = new[] { GeometryKind.RectanglePerimeter, GeometryKind.TrianglePerimeter, GeometryKind.PolylineLength, GeometryKind.MissingSquares, GeometryKind.AngleType, GeometryKind.TriangleMissingAngle, GeometryKind.Clock },
+            AddSubExtras = new[] { ExtraKind.Sequence, ExtraKind.Rounding, ExtraKind.PlaceValue, ExtraKind.Money },
             MulDivExtras = new[] { ExtraKind.DoubleHalf },
             AnswerCount = 4,
         },
@@ -182,7 +189,7 @@ public sealed record DifficultyProfile
             RemainderShare = 0.2,
             TwoDigitTimesOneDigit = true,
             GeometryKinds = new[] { GeometryKind.RectanglePerimeter, GeometryKind.TrianglePerimeter, GeometryKind.RectangleArea, GeometryKind.SquareSideFromPerimeter, GeometryKind.TriangleMissingAngle },
-            AddSubExtras = new[] { ExtraKind.Sequence, ExtraKind.Rounding, ExtraKind.PlaceValue },
+            AddSubExtras = new[] { ExtraKind.Sequence, ExtraKind.Rounding, ExtraKind.PlaceValue, ExtraKind.Money, ExtraKind.Elapsed },
             MulDivExtras = new[] { ExtraKind.UnitConversion },
             AnswerCount = 5,
         },
@@ -198,7 +205,7 @@ public sealed record DifficultyProfile
             MinFactor = 2,
             Equations = true,
             GeometryKinds = new[] { GeometryKind.CompositePerimeter, GeometryKind.CompositeArea, GeometryKind.SquareSideFromPerimeter, GeometryKind.TriangleMissingAngle },
-            AddSubExtras = new[] { ExtraKind.Sequence },
+            AddSubExtras = new[] { ExtraKind.Sequence, ExtraKind.Money, ExtraKind.Elapsed },
             MulDivExtras = new[] { ExtraKind.UnitConversion },
             AnswerCount = 5,
             TypedAnswer = true,

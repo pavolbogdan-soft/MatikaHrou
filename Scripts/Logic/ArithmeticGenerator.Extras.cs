@@ -15,6 +15,8 @@ public sealed partial class ArithmeticGenerator
         ExtraKind.Rounding => Rounding(),
         ExtraKind.PlaceValue => PlaceValue(),
         ExtraKind.DoubleHalf => DoubleHalf(),
+        ExtraKind.Money => Money(),
+        ExtraKind.Elapsed => Elapsed(),
         _ => UnitConversion(),
     };
 

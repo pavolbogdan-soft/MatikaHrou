@@ -52,7 +52,7 @@ public sealed class MathTask
     /// <summary>Obrázok k úlohe (len pri geometrii).</summary>
     public ShapeVisual? Visual { get; }
 
-    private static readonly Regex NumericPattern = new(@"^(\d+)\s?(cm²|cm|mm|dm|km|m|kg|g|h|min|°)?$", RegexOptions.CultureInvariant);
+    private static readonly Regex NumericPattern = new(@"^(\d+)\s?(cm²|cm|mm|dm|km|m|kg|g|h|min|€|c|°)?$", RegexOptions.CultureInvariant);
 
     /// <summary>Správna odpoveď ako číslo, ak sa dá napísať na klávesnici (napr. "12 cm" → 12); inak null.</summary>
     public int? NumericAnswer

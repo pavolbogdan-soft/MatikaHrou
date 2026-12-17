@@ -62,6 +62,9 @@ public partial class ShapeView : Control
                 DrawCircle(c, r, color.Lightened(0.55f));
                 DrawArc(c, r, 0, Mathf.Tau, 96, color.Darkened(0.15f), 6, true);
                 break;
+            case VisualKind.Clock:
+                DrawClock(Map(_visual.Points[0].X, _visual.Points[0].Y), (float)_visual.Radius * scale, color);
+                break;
             case VisualKind.Polyline:
                 var line = _visual.Points.Select(p => Map(p.X, p.Y)).ToArray();
                 DrawPolyline(line, color.Darkened(0.1f), 8, true);
@@ -178,6 +181,36 @@ public partial class ShapeView : Control
         }
     }
 
+    /// <summary>Ciferník s číslami 1 až 12, malou a veľkou ručičkou.</summary>
+    private void DrawClock(Vector2 c, float r, Color color)
+    {
+        DrawCircle(c, r, Colors.White);
+        DrawArc(c, r, 0, Mathf.Tau, 96, color.Darkened(0.15f), 10, true);
+        var font = GetThemeDefaultFont();
+        int fontSize = (int)Mathf.Clamp(r * 0.2f, 18, 40);
+        for (int i = 0; i < 60; i++)
+        {
+            float a = i / 60f * Mathf.Tau - Mathf.Pi / 2;
+            var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            bool hourMark = i % 5 == 0;
+            DrawLine(c + dir * r * (hourMark ? 0.86f : 0.91f), c + dir * r * 0.95f, UiStyle.Text, hourMark ? 5 : 2, true);
+            if (hourMark)
+            {
+                string text = (i == 0 ? 12 : i / 5).ToString();
+                var size = font.GetStringSize(text, HorizontalAlignment.Left, -1, fontSize);
+                var pos = c + dir * r * 0.7f;
+                DrawString(font, new Vector2(pos.X - size.X / 2, pos.Y - size.Y / 2 + font.GetAscent(fontSize)), text, HorizontalAlignment.Left, -1, fontSize, UiStyle.Text);
+            }
+        }
+
+        var v = _visual!;
+        float minuteAngle = v.ClockMinute / 60f * Mathf.Tau - Mathf.Pi / 2;
+        float hourAngle = (v.ClockHour % 12 + v.ClockMinute / 60f) / 12f * Mathf.Tau - Mathf.Pi / 2;
+        DrawLine(c, c + new Vector2(Mathf.Cos(hourAngle), Mathf.Sin(hourAngle)) * r * 0.48f, color.Darkened(0.4f), 14, true);
+        DrawLine(c, c + new Vector2(Mathf.Cos(minuteAngle), Mathf.Sin(minuteAngle)) * r * 0.8f, UiStyle.Text, 8, true);
+        DrawCircle(c, 12, UiStyle.Text);
+    }
+
     private void DrawPill(Font font, Vector2 center, string text, Color textColor)
     {
         var size = font.GetStringSize(text, HorizontalAlignment.Left, -1, LabelFontSize);
@@ -206,7 +239,7 @@ public partial class ShapeView : Control
             max = max.Max(new Vector2((float)(x + r), (float)(y + r)));
         }
 
-        if (v.Kind == VisualKind.Circle)
+        if (v.Kind is VisualKind.Circle or VisualKind.Clock)
         {
             Add(v.Points[0].X, v.Points[0].Y, v.Radius);
         }

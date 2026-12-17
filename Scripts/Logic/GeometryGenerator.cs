@@ -35,6 +35,7 @@ public sealed class GeometryGenerator
             [GeometryKind.SquareSideFromPerimeter] = SquareSideFromPerimeter,
             [GeometryKind.CompositePerimeter] = CompositePerimeter,
             [GeometryKind.CompositeArea] = CompositeArea,
+            [GeometryKind.Clock] = ClockReading,
         };
     }
 
@@ -372,6 +373,49 @@ public sealed class GeometryGenerator
         v.Labels.Add(new VisualLabel(W / 2, H + dy, $"{sides[4]} cm"));
         v.Labels.Add(new VisualLabel(-dx, H / 2, $"{sides[5]} cm"));
         return (v, sides);
+    }
+
+    // ---- Hodiny -----------------------------------------------------------
+
+    /// <summary>Koľko je hodín na ciferníku: Ľahké celé hodiny, Stredné aj štvrťhodiny, vyššie po 5 minútach.</summary>
+    public MathTask ClockReading()
+    {
+        var level = _settings.Profile.Level;
+        int hour = _rng.Next(1, 13);
+        int minute = level switch
+        {
+            Difficulty.Easy => 0,
+            Difficulty.Medium => _rng.Next(4) * 15,
+            _ => _rng.Next(12) * 5,
+        };
+
+        var v = Visual(VisualKind.Clock);
+        v.Points.Add((0.0, 0.0));
+        v.Radius = 1.0;
+        v.ClockHour = hour;
+        v.ClockMinute = minute;
+
+        static string Time(int h, int m) => $"{(h + 11) % 12 + 1}:{m:00}";
+
+        // Typické chyby: zamenené ručičky, o hodinu vedľa, zlé minúty.
+        int swappedHour = minute == 0 ? 12 : minute / 5;
+        var wrong = new[]
+        {
+            Time(swappedHour, hour % 12 * 5),
+            Time(hour + 1, minute),
+            Time(hour - 1, minute),
+            Time(hour, (minute + 30) % 60),
+            Time(hour, (minute + 15) % 60),
+            Time(hour + 2, minute),
+            Time(hour, (minute + 45) % 60),
+        };
+        string correct = Time(hour, minute);
+        var (answers, index) = Choices.FromOptions(_rng, correct, wrong, Count);
+
+        string explanation = minute == 0
+            ? $"Malá ručička ukazuje na {hour}, veľká na 12: je presne {correct}"
+            : $"Malá ručička je pri {hour}, veľká ukazuje {minute} minút: je {correct}";
+        return new MathTask(TaskCategory.Geometry, "Koľko je hodín?", "Pozri sa na hodiny", answers, index, explanation, v);
     }
 
     // ---- Pomocné ----------------------------------------------------------
