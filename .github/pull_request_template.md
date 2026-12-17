@@ -18,7 +18,7 @@
 
 ## Kontrola
 
-- [ ] `<Version>` v `MatikaHrou.csproj` je vyššia ako na `main` (funkcia = minor, oprava = patch), inak padne check `version`
+- [ ] `<Version>` v `MatikaHrou.csproj` je vyššia ako na `main` (štandardne patch, nová funkcia = minor, breaking change = major), inak padne check `version`
 - [ ] `CHANGELOG.md` má sekciu `## [X.Y.Z] - RRRR-MM-DD`
 - [ ] Všetky dotknuté issues sú vyššie uvedené cez `Closes #N`, epic cez `Refs #N` (`Closes #N` len ak je hotový celý)
 - [ ] `dotnet test tests/MatikaHrou.Tests` prechádza

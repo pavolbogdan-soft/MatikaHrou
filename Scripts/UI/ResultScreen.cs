@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace MatikaHrou.UI;
@@ -8,14 +10,16 @@ public partial class ResultScreen : Control
 {
     private int _score;
     private int _total;
+    private IReadOnlyList<string> _mistakes = Array.Empty<string>();
     private Confetti? _confetti;
     private Action? _onReplay;
     private Action? _onMenu;
 
-    public ResultScreen Setup(int score, int total, Confetti confetti, Action onReplay, Action onMenu)
+    public ResultScreen Setup(int score, int total, IReadOnlyList<string> mistakes, Confetti confetti, Action onReplay, Action onMenu)
     {
         _score = score;
         _total = total;
+        _mistakes = mistakes;
         _confetti = confetti;
         _onReplay = onReplay;
         _onMenu = onMenu;
@@ -45,7 +49,7 @@ public partial class ResultScreen : Control
         center.AddChild(panel);
 
         var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        column.AddThemeConstantOverride("separation", 24);
+        column.AddThemeConstantOverride("separation", _mistakes.Count > 0 ? 12 : 24);
         panel.AddChild(column);
 
         int rating = Rating(_score, _total);
@@ -82,6 +86,22 @@ public partial class ResultScreen : Control
         }
 
         column.AddChild(UiStyle.MakeLabel($"Hviezdičky: {_score} z {_total}", 36, UiStyle.Text));
+
+        // Testovanie: správne odpovede sa ukážu až tu.
+        if (_mistakes.Count > 0)
+        {
+            column.AddChild(UiStyle.MakeLabel("Na tieto sa ešte pozri:", 26, UiStyle.TextSoft));
+            const int shown = 4;
+            foreach (string mistake in _mistakes.Take(shown))
+            {
+                column.AddChild(UiStyle.MakeLabel(mistake, 22, UiStyle.Coral.Darkened(0.3f), wrap: true));
+            }
+
+            if (_mistakes.Count > shown)
+            {
+                column.AddChild(UiStyle.MakeLabel($"… a ešte {_mistakes.Count - shown}", 22, UiStyle.TextSoft));
+            }
+        }
 
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         buttons.AddThemeConstantOverride("separation", 24);

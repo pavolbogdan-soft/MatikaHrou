@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using MatikaHrou.Logic;
 using MatikaHrou.UI;
@@ -49,12 +50,12 @@ public partial class Main : Control
     }
 
     public void StartGame(GameMode mode) =>
-        SetScreen(new GameScreen().Setup(mode, _settings, _generator, _confetti, (score, total) => ShowResults(mode, score, total), ShowMenu));
+        SetScreen(new GameScreen().Setup(mode, _settings, _generator, _confetti, (score, total, mistakes) => ShowResults(mode, score, total, mistakes), ShowMenu));
 
-    private void ShowResults(GameMode mode, int score, int total)
+    private void ShowResults(GameMode mode, int score, int total, IReadOnlyList<string> mistakes)
     {
         SaveHistory();
-        SetScreen(new ResultScreen().Setup(score, total, _confetti, () => StartGame(mode), ShowMenu));
+        SetScreen(new ResultScreen().Setup(score, total, mistakes, _confetti, () => StartGame(mode), ShowMenu));
     }
 
     public override void _Notification(int what)
@@ -76,7 +77,7 @@ public partial class Main : Control
         }
     }
 
-    /// <summary>Tlačidlo Späť (Android): zatvorí otázku, z hry a výsledkov vráti do menu, z menu sa opýta na odchod.</summary>
+    /// <summary>Tlačidlo Späť (Android): zatvorí otázku, v hre najprv otvorené okno, z hry a výsledkov vráti do menu, z menu sa opýta na odchod.</summary>
     private void OnGoBack()
     {
         if (_quitDialog is not null)
@@ -86,6 +87,10 @@ public partial class Main : Control
         else if (_screen is MenuScreen)
         {
             AskQuit();
+        }
+        else if (_screen is GameScreen game && game.HandleBack())
+        {
+            // Zavrela sa otázka alebo vysvetlenie nad hrou; hra pokračuje.
         }
         else
         {
@@ -166,6 +171,18 @@ public partial class Main : Control
 
         _settings.Parentheses = (bool)config.GetValue("game", "parentheses", false);
 
+        string type = (string)config.GetValue("game", "task_type", _settings.TaskType.ToString());
+        if (Enum.TryParse(type, out GameMode taskType) && Enum.IsDefined(taskType))
+        {
+            _settings.TaskType = taskType;
+        }
+
+        string playMode = (string)config.GetValue("game", "play_mode", _settings.PlayMode.ToString());
+        if (Enum.TryParse(playMode, out PlayMode mode) && Enum.IsDefined(mode))
+        {
+            _settings.PlayMode = mode;
+        }
+
         int tasks = (int)config.GetValue("game", "tasks_per_round", _settings.TasksPerRound);
         if (Array.IndexOf(GameSettings.RoundSizes, tasks) >= 0)
         {
@@ -179,6 +196,8 @@ public partial class Main : Control
         config.SetValue("game", "difficulty", _settings.Difficulty.ToString());
         config.SetValue("game", "tasks_per_round", _settings.TasksPerRound);
         config.SetValue("game", "parentheses", _settings.Parentheses);
+        config.SetValue("game", "task_type", _settings.TaskType.ToString());
+        config.SetValue("game", "play_mode", _settings.PlayMode.ToString());
         config.Save(SettingsPath);
     }
 }

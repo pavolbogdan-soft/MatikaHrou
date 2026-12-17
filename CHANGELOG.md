@@ -4,6 +4,23 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [3.0.0] - 2026-12-17
+
+Breaking change: správanie hry sa mení podľa zvoleného režimu (napr. v Testovaní bez nápovedy a bez okamžitej spätnej väzby).
+
+### Pridané
+- Režimy hry v samotnej hre (#13): Testovanie (1 pokus, bez nápovedy, správne odpovede až vo výsledkoch), Skúšanie s učením (3 pokusy) a Učenie (neobmedzene pokusov).
+- Tlačidlo „Nápoveda“ s postupnými stupňami nápovedy; výsledok je v nápovede skrytý za „?“.
+- Otázka „Chceš si pomôcť nápovedou?“ po 7 s nečinnosti, po „Nie“ znova o 5 s; každý dotyk čakanie vynuluje (#20).
+- Po 3. chybe otázka „Chceš vidieť celú správnu odpoveď?“ (#21).
+- Obrazovka vysvetlenia „Ako na to?“ s postupom krok za krokom a poznámkou pre rodičov (#22) a tlačidlom „Zapísať iný postup“ (#25, zatiaľ ukážka).
+- Výsledky Testovania ukážu úlohy s chybou, tvoju odpoveď a správnu odpoveď.
+
+### Zmenené
+- Hra si pamätá zvolený typ úloh a režim.
+- Tlačidlo Späť v hre najprv zatvorí otvorenú otázku alebo vysvetlenie.
+- Verzovanie podľa Semantic Versioning: štandardne patch, nová funkcia minor, breaking change major; check `version` navrhuje patch.
+
 ## [0.6.1] - 2026-12-17
 
 ### Zmenené
