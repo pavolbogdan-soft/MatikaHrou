@@ -25,7 +25,7 @@ public partial class ShapeView : Control
     public ShapeView()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        CustomMinimumSize = new Vector2(480, 280);
+        CustomMinimumSize = new Vector2(480, 200);
     }
 
     public override void _Notification(int what)

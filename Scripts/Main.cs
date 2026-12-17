@@ -17,6 +17,8 @@ public partial class Main : Control
     private Confetti _confetti = null!;
     private Control? _screen;
     private ConfirmDialog? _quitDialog;
+    private TitleBar? _titleBar;
+    private WindowFrame? _windowFrame;
 
     public Main()
     {
@@ -39,6 +41,19 @@ public partial class Main : Control
         _confetti = new Confetti();
         AddChild(_confetti);
         _confetti.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+        // Na počítači je okno bez systémového rámu: vlastná lišta a okraje na zmenu veľkosti.
+        if (TitleBar.IsNeeded)
+        {
+            _titleBar = new TitleBar().Setup(AskQuit);
+            AddChild(_titleBar);
+            _titleBar.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+            _titleBar.OffsetBottom = TitleBar.BarHeight;
+
+            _windowFrame = new WindowFrame();
+            AddChild(_windowFrame);
+            _windowFrame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        }
 
         ShowMenu();
     }
@@ -145,13 +160,26 @@ public partial class Main : Control
         file?.StoreString(string.Join("\n", _generator.History.Export()));
     }
 
+    private void BringToFront(Control? control)
+    {
+        if (control is not null)
+        {
+            MoveChild(control, -1);
+        }
+    }
+
     private void SetScreen(Control screen)
     {
         _screen?.QueueFree();
         _screen = screen;
         AddChild(screen);
         screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        // Pod vlastnou lištou okna (len na počítači).
+        screen.OffsetTop = _titleBar is null ? 0 : TitleBar.BarHeight;
         MoveChild(_confetti, -1);
+        BringToFront(_titleBar);
+        BringToFront(_windowFrame);
+        BringToFront(_quitDialog);
 
         screen.Modulate = new Color(1, 1, 1, 0);
         screen.CreateTween().TweenProperty(screen, "modulate:a", 1.0f, 0.25);

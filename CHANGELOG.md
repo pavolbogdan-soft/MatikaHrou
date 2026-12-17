@@ -4,6 +4,14 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [3.3.0] - 2026-12-17
+
+### Pridané
+- Vlastná horná lišta okna na Windows v štýle hry (#84). Okno je bez systémového rámu, lišta má fialový názov „Matika hrou“ tučným písmom a farebné tlačidlá minimalizovať, maximalizovať/obnoviť a zavrieť v rovnakom štýle ako tlačidlá v hre. Ťahaním lišty sa okno presúva, dvojklik ho maximalizuje, okraje okna menia jeho veľkosť. Zavrieť sa pýta „Chceš naozaj odísť?“. Na Androide sa lišta nezobrazuje.
+
+### Zmenené
+- Obrázok pri geometrických úlohách má menšiu najmenšiu výšku, aby sa úloha zmestila pod lištu okna.
+
 ## [3.2.0] - 2026-12-17
 
 ### Pridané
