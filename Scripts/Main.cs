@@ -24,6 +24,8 @@ public partial class Main : Control
     public override void _Ready()
     {
         Theme = UiStyle.CreateTheme();
+        // Späť na Androide rieši OnGoBack, nech hru nezavrie uprostred kola.
+        GetTree().QuitOnGoBack = false;
         LoadSettings();
         LoadHistory();
 
@@ -55,9 +57,28 @@ public partial class Main : Control
 
     public override void _Notification(int what)
     {
-        if (what == NotificationWMCloseRequest)
+        // Na Androide sa okno nezatvára: aplikácia sa pozastaví a systém ju môže kedykoľvek ukončiť.
+        if (what == NotificationWMCloseRequest || what == NotificationApplicationPaused || what == NotificationApplicationFocusOut)
         {
             SaveHistory();
+        }
+        else if (what == NotificationWMGoBackRequest)
+        {
+            OnGoBack();
+        }
+    }
+
+    /// <summary>Tlačidlo Späť (Android): z hry a výsledkov do menu, z menu ukončí hru.</summary>
+    private void OnGoBack()
+    {
+        if (_screen is MenuScreen)
+        {
+            SaveHistory();
+            GetTree().Quit();
+        }
+        else
+        {
+            ShowMenu();
         }
     }
 
