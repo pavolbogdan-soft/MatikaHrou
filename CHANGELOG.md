@@ -4,6 +4,14 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [0.5.2] - 2026-12-17
+
+### Pridané
+- Workflow `.github/workflows/pr-issues.yml`: popis PR sa dopĺňa automaticky. Čísla issues zozbiera z názvu PR, názvu vetvy a commit správ, otvorené issue zapíše ako „Closes #N“ (každé na samostatnom riadku), epic a už zatvorené issue ako „Refs #N“. PR otvorený bez šablóny (napr. z GitKrakenu) dostane šablónu doplnenú.
+
+### Zmenené
+- Šablóna PR a `CLAUDE.md` popisujú automatické dopĺňanie issues.
+
 ## [0.5.1] - 2026-12-17
 
 ### Opravené
