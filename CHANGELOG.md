@@ -8,7 +8,8 @@ Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou
 
 ### Pridané
 - Príprava na Android (#63): export preset „Android“ (arm64, APK) v `export_presets.cfg`.
-- Tlačidlo Späť na Androide vráti z hry a z výsledkov do menu, z menu hru ukončí.
+- Tlačidlo Späť na Androide vráti z hry a z výsledkov do menu.
+- Pred ukončením hry sa zobrazí otázka „Chceš naozaj odísť?“ s tlačidlami Áno a Nie (tlačidlo Späť v menu na Androide aj zatvorenie okna na Windows).
 - Pravidlá pre multiplatformový vývoj (Windows a Android) v `CLAUDE.md`.
 
 ### Zmenené
@@ -16,7 +17,6 @@ Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou
 
 ### Opravené
 - História úloh sa ukladá aj pri pozastavení hry (prepnutie do inej aplikácie na mobile), nielen pri zatvorení okna.
-
 ## [0.2.0] - 2026-12-16
 
 ### Pridané
