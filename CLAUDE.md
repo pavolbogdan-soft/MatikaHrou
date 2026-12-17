@@ -15,4 +15,17 @@
 - Testy: `dotnet test tests/MatikaHrou.Tests` (xUnit). Nové generátory úloh musia mať testy.
 - Texty v hre sú po slovensky, pre deti: krátke, zrozumiteľné, povzbudivé.
 - Žiadne externé NuGet balíčky v hre okrem `Godot.NET.Sdk`.
+## Multiplatforma (Windows a Android)
+- Všetko sa vyvíja pre Windows aj Android naraz. Nová funkcia musí fungovať na oboch.
+- Ovládanie: všetko musí ísť dotykom. Myš, hover, pravé tlačidlo, tooltip ani klávesnica nesmú byť jediná cesta k funkcii, sú len doplnok. Na zadávanie čísel používaj klávesnicu na obrazovke, nie systémovú.
+- Tlačidlo Späť (Android, `NotificationWMGoBackRequest`) rieši `Main`: z obrazovky vráti o krok späť, z menu ukončí hru. Nová obrazovka sa doň musí zapojiť.
+- Dotykové ciele aspoň 48 dp. Pri návrhovom rozlíšení 1280×800 a telefóne na šírku to je zhruba 90 px, pri tablete menej, takže hlavné tlačidlá nech majú aspoň 80–90 px na výšku.
+- Layout: návrhové rozlíšenie 1280×800, stretch `canvas_items` + `expand`, orientácia na šírku. Nepoužívaj pevné šírky väčšie, ako sa zmestí na 1280 px, kontajnery nech sa prispôsobia aj širokému displeju (20:9). Rátaj s výrezom displeja (safe area).
+- Súbory len cez `user://` a `res://` a Godot `FileAccess`/`ConfigFile`/`DirAccess`. Žiadne Windows cesty, `System.IO` s absolútnymi cestami, `Environment.SpecialFolder` ani registre.
+- Ukladanie: na Androide nepríde zatvorenie okna. Dáta ukladaj priebežne a pri `NotificationApplicationPaused` / `NotificationApplicationFocusOut`.
+- Žiadne natívne knižnice, P/Invoke ani Windows API. Ak je nutná knižnica (napr. SQLite v etape 3), najprv over, že má Android (arm64) build.
+- Renderer ostáva `gl_compatibility` (aj pre mobil). Efekty (konfety, pozadie) drž lacné: desiatky objektov, nie tisíce, bez shaderov náročných na GPU.
+- Android export: preset „Android“ v `export_presets.cfg`. Kľúče (keystore, heslá) nikdy necommituj, Godot ich drží v `.godot/export_credentials.cfg`. Android C# potrebuje .NET 9+ (projekt cieli na `net10.0`).
+
+## Verzie
 - Každý PR musí zvýšiť `<Version>` v `MatikaHrou.csproj` oproti `main` (štandardne minor) a pridať do `CHANGELOG.md` sekciu `## [X.Y.Z] - RRRR-MM-DD` so zmenami (Pridané / Zmenené / Opravené). Po merge CI vytvorí GitHub Release a ponechá len posledné dva.
