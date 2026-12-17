@@ -19,6 +19,13 @@ Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou
 - Nové usporiadanie hlavného menu v krokoch: 1. Čo chceš trénovať?, 2. Aká ťažká má byť hra?, 3. Ako chceš hrať?
 - `QuitDialog` je teraz univerzálny `ConfirmDialog` pre všetky potvrdzovacie otázky.
 
+## [0.5.2] - 2026-12-17
+
+### Pridané
+- Workflow `.github/workflows/pr-issues.yml`: popis PR sa dopĺňa automaticky. Čísla issues zozbiera z názvu PR, názvu vetvy a commit správ, otvorené issue zapíše ako „Closes #N“ (každé na samostatnom riadku), epic a už zatvorené issue ako „Refs #N“. PR otvorený bez šablóny (napr. z GitKrakenu) dostane šablónu doplnenú.
+
+### Zmenené
+- Šablóna PR a `CLAUDE.md` popisujú automatické dopĺňanie issues.
 ## [0.5.1] - 2026-12-17
 
 ### Opravené
