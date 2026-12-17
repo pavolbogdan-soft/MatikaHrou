@@ -7,6 +7,7 @@
 - Nikdy nepushuj priamo do `main`; zmeny idú cez pull request.
 - Commit správy uvádzajú GitHub issue ID (napr. „Refs #14“).
 - Popis PR vychádza zo šablóny `.github/pull_request_template.md`. Každé uzatvárané issue má vlastný riadok „Closes #N“ (nie „Closes #14, #15“), aby sa po merge zatvorili všetky a backlog sedel. Epic a issues, ktoré PR len posúva, uvádzaj ako „Refs #N“.
+- Workflow `.github/workflows/pr-issues.yml` tieto riadky dopĺňa do popisu PR automaticky z názvu PR, vetvy a commit správ (aj pre PR z GitKrakenu bez šablóny). Preto v commit správach a v názve vetvy uvádzaj číslo issue (napr. `feature/72-medzivypocet`). Ručne sa píše len „Refs #N“ pre issue, ktoré sa zatvoriť nemá.
 
 ## Komunikácia
 - Odpovedaj po slovensky.
@@ -35,3 +36,6 @@
 
 ## Verzie
 - Každý PR musí zvýšiť `<Version>` v `MatikaHrou.csproj` oproti `main` (štandardne minor) a pridať do `CHANGELOG.md` sekciu `## [X.Y.Z] - RRRR-MM-DD` so zmenami (Pridané / Zmenené / Opravené). Po merge CI vytvorí GitHub Release a ponechá len posledné dva.
+
+## Bezpečnosť
+- Žiadne heslá, tokeny, kľúče ani pracovné údaje v kóde, commitoch ani v popise PR.
