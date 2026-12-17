@@ -1,4 +1,5 @@
 using Godot;
+using MatikaHrou.Logic;
 
 namespace MatikaHrou.UI;
 
@@ -19,6 +20,39 @@ public static class UiStyle
     public static readonly Color TextSoft = new("#5C6178");
 
     public static readonly Color[] Palette = { Coral, Orange, Yellow, Green, Teal, Blue, Purple, Pink };
+
+    /// <summary>Farba každej úrovne obtiažnosti (Ľahké až Mudrc).</summary>
+    public static readonly Color[] LevelColors = { Green, Teal, Orange, Coral, Purple };
+
+    public static Color LevelColor(Difficulty level) => LevelColors[(int)level % LevelColors.Length];
+
+    /// <summary>Farebný štítok so zvolenou úrovňou, napr. „Úroveň: Stredné“.</summary>
+    public static PanelContainer MakeLevelBadge(DifficultyProfile profile, int fontSize = 26)
+    {
+        var color = LevelColor(profile.Level);
+        var box = new StyleBoxFlat
+        {
+            BgColor = color,
+            BorderColor = color.Darkened(0.25f),
+            BorderWidthBottom = 5,
+            ContentMarginLeft = 18,
+            ContentMarginRight = 18,
+            ContentMarginTop = 6,
+            ContentMarginBottom = 6,
+            AntiAliasing = true,
+        };
+        box.SetCornerRadiusAll(24);
+
+        var panel = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, MouseFilter = Control.MouseFilterEnum.Ignore };
+        panel.AddThemeStyleboxOverride("panel", box);
+
+        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 8);
+        panel.AddChild(row);
+        row.AddChild(MakeLabel("Úroveň:", fontSize - 6, Colors.White, 4, color.Darkened(0.45f)));
+        row.AddChild(MakeLabel(profile.Name, fontSize, Colors.White, 6, color.Darkened(0.45f)));
+        return panel;
+    }
 
     public static Theme CreateTheme()
     {

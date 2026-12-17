@@ -18,6 +18,9 @@ public enum VisualKind
 
     /// <summary>Štvorčeková sieť GridWidth x GridHeight, vyplnené políčka v Cells.</summary>
     Grid,
+
+    /// <summary>Ciferník so stredom Points[0], polomerom Radius a časom ClockHour:ClockMinute.</summary>
+    Clock,
 }
 
 /// <summary>Text v obrázku (súradnice v tých istých jednotkách ako body).</summary>
@@ -54,4 +57,10 @@ public sealed class ShapeVisual
 
     /// <summary>Index farby z palety.</summary>
     public int ColorIndex { get; set; }
+
+    /// <summary>Hodina na ciferníku (1 až 12).</summary>
+    public int ClockHour { get; set; }
+
+    /// <summary>Minúty na ciferníku (0 až 59).</summary>
+    public int ClockMinute { get; set; }
 }

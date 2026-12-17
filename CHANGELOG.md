@@ -4,6 +4,32 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [0.2.0] - 2026-12-16
+
+### Pridané
+- Päť úrovní obtiažnosti: Ľahké, Stredné, Ťažké, Expert a Mudrc. Úroveň sa vyberá v menu farebnými tlačidlami a hra si ju zapamätá.
+- Úroveň určuje rozsah čísel, typy úloh aj počet ponúkaných odpovedí (3 pri Ľahkom, 4 pri Strednom a Ťažkom, 5 pri Expertovi).
+- Stredné: sčítanie a odčítanie do 20 s prechodom cez desiatku, celá násobilka.
+- Ťažké: počty do 100 s chýbajúcim číslom, delenie so zvyškom, obvod útvarov.
+- Expert: počty do 1000, príklady na dva kroky (a + b − c), dvojciferné číslo krát jednociferné, obsah obdĺžnika, strana štvorca z obvodu.
+- Mudrc: slovné úlohy, zátvorky a poradie operácií, rovnice s neznámou, kombinácie, obvod a obsah útvaru v tvare L. Číselné odpovede sa píšu na klávesnici na obrazovke alebo klávesmi.
+- Každá úroveň má spodnú hranicu čísel, aby vyššie úrovne nedávali príliš ľahké príklady: Stredné od 2, Ťažké od 10 (dvojciferné), Expert od 50. Násobilka na Strednom začína od 2, na Ťažkom od 3, na Expertovi od 4 (bez × 0 a × 1).
+- Pestrejšie úlohy na každej úrovni: chýbajúce číslo už aj na Ľahkom, príklady na dva kroky už aj na Ťažkom.
+- Nové typy úloh primiešané k počítaniu podľa úrovne: porovnávanie so znamienkami <, > a = (Ľahké, Stredné), číselné rady (všetky úrovne, pri Mudrcovi aj dvojnásobky a rastúce rozdiely), zaokrúhľovanie na desiatky a stovky (Ťažké, Expert), stovky, desiatky a jednotky (Stredné až Expert), dvojnásobok a polovica (Ľahké až Ťažké), premena jednotiek dĺžky, hmotnosti a času (Expert, pri Mudrcovi aj zložené ako 3 m 25 cm).
+- História zobrazených úloh: hra si pamätá posledných 3000 úloh aj po vypnutí (súbor `task_history.txt` v priečinku hry) a prednostne vyberá úlohy, ktoré sa dlho neukázali alebo sa ukázali najmenej.
+- Voľba „Zátvorky ( )“ v menu: na precvičovanie pridá na každej úrovni úlohy so zátvorkami s číslami primeranými úrovni, napr. 7 − (2 + 3) na Ľahkom. Na Ľahkom len sčítanie a odčítanie, od Stredného aj (a + b) × c. Voľba sa ukladá.
+- Peniaze (#7): súčet mincí, výdavok v eurách a centoch, premena eur na centy, nákup viacerých kusov, na úrovni Mudrc nákup dvoch vecí s výdavkom z 2 €.
+- Hodiny a čas (#7): ciferník s ručičkami v geometrii (Ľahké celé hodiny, Stredné štvrťhodiny, Ťažké po 5 minútach) a výpočet, koľko minút niečo trvalo (Expert, Mudrc).
+- Unit testy pre všetky úrovne a nové typy úloh, vrátane kontroly spodných hraníc, pestrosti úloh, histórie, zátvoriek, peňazí a hodín.
+
+### Zmenené
+- Ručné nastavenia rozsahu počtov a najväčšieho činiteľa v menu nahradil výber úrovne. Počet úloh v kole ostal.
+- Ovládanie klávesmi `1` až `5` podľa počtu odpovedí, pri písaní `0` až `9`, `Backspace` a `Enter`.
+- Zvolená úroveň má v menu biely rámik a zelenú fajku, ostatné úrovne sú bledšie. Počas hry je úroveň stále viditeľná ako farebný štítok v hornej lište.
+
+### Opravené
+- Správny tvar slova v texte „Obrazec má 3 štvorčeky“.
+
 ## [0.1.0] - 2026-12-16
 
 ### Pridané

@@ -6,12 +6,22 @@ Jednoduchá farebná hra pre deti na precvičovanie matematiky. Postavená na **
 
 ## Čo hra vie
 
-- **Sčítanie a odčítanie** do 100 (dá sa prepnúť na 10, 20 alebo 50), aj úlohy typu `5 + ? = 12`.
-- **Násobenie a delenie** s činiteľmi 0 až 4 (v menu sa dá zmeniť od 2 do 10).
-- **Geometria**: obvod štvorca, obdĺžnika a trojuholníka, dĺžka lomenej čiary, počet vrcholov a strán, názvy útvarov, druhy uhlov, chýbajúci uhol v trojuholníku, skladanie obrazcov zo štvorčekov.
-- **Mix** všetkého.
-- Štyri farebné odpovede, druhý pokus pri chybe, vysvetlenie správneho riešenia, hviezdičky a konfety.
-- Ovládanie myšou alebo klávesmi `1` až `4`, `Enter` = ďalej, `Esc` = menu.
+- **Päť úrovní obtiažnosti**, ktoré určujú rozsah čísel aj typy úloh:
+
+  | Úroveň | Sčítanie a odčítanie | Násobenie a delenie | Geometria | Odpovede |
+  |---|---|---|---|---|
+  | Ľahké | do 10 | malá násobilka 1 až 5 | názvy útvarov, vrcholy, štvorčeky | 3 na výber |
+  | Stredné | do 20 s prechodom cez desiatku | násobilka do 10 | + chýbajúce štvorčeky, uhly | 4 na výber |
+  | Ťažké | do 100, chýbajúce číslo | + delenie so zvyškom | obvod, chýbajúci uhol | 4 na výber |
+  | Expert | do 1000, dva kroky (a + b − c) | dvojciferné × jednociferné | obvod a obsah | 5 na výber |
+  | Mudrc | slovné úlohy, zátvorky, poradie operácií | rovnice s neznámou, kombinácie | útvar v tvare L | písaním |
+
+- Typy úloh: **Sčítanie a odčítanie**, **Násobenie a delenie**, **Geometria** a **Mix** všetkého. K počítaniu sa podľa úrovne primiešavajú aj porovnávanie, číselné rady, zaokrúhľovanie, stovky/desiatky/jednotky, dvojnásobok a polovica, premena jednotiek, peniaze a výpočet času. V geometrii pribudli hodiny s ručičkami.
+- Hra si pamätá zobrazené úlohy (aj po vypnutí) a vyberá tie, ktoré sa dlho neukázali, aby sa príklady príliš neopakovali.
+- Farebné odpovede, druhý pokus pri chybe, vysvetlenie správneho riešenia, hviezdičky a konfety.
+- Ovládanie myšou alebo klávesmi `1` až `5`, pri úrovni Mudrc `0` až `9`, `Backspace` a `Enter`; `Enter` = ďalej, `Esc` = menu.
+- Voľba **Zátvorky ( )** pridá na precvičovanie úlohy so zátvorkami na každej úrovni, s číslami podľa úrovne.
+- Hra si pamätá naposledy zvolenú úroveň, počet úloh v kole a voľbu zátvoriek.
 
 ![Výsledky](docs/vysledky.png)
 

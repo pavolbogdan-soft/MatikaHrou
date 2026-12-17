@@ -14,31 +14,39 @@ public sealed class GeometryGenerator
 
     private readonly Random _rng;
     private readonly GameSettings _settings;
-    private readonly List<Func<MathTask>> _kinds;
+    private readonly Dictionary<GeometryKind, Func<MathTask>> _kinds;
 
     public GeometryGenerator(Random rng, GameSettings settings)
     {
         _rng = rng;
         _settings = settings;
-        _kinds = new List<Func<MathTask>>
+        _kinds = new Dictionary<GeometryKind, Func<MathTask>>
         {
-            RectanglePerimeter,
-            TrianglePerimeter,
-            PolylineLength,
-            CountCorners,
-            ShapeName,
-            AngleType,
-            TriangleMissingAngle,
-            CountSquares,
-            MissingSquares,
+            [GeometryKind.ShapeName] = ShapeName,
+            [GeometryKind.CountCorners] = CountCorners,
+            [GeometryKind.CountSquares] = CountSquares,
+            [GeometryKind.MissingSquares] = MissingSquares,
+            [GeometryKind.AngleType] = AngleType,
+            [GeometryKind.RectanglePerimeter] = RectanglePerimeter,
+            [GeometryKind.TrianglePerimeter] = TrianglePerimeter,
+            [GeometryKind.PolylineLength] = PolylineLength,
+            [GeometryKind.TriangleMissingAngle] = TriangleMissingAngle,
+            [GeometryKind.RectangleArea] = RectangleArea,
+            [GeometryKind.SquareSideFromPerimeter] = SquareSideFromPerimeter,
+            [GeometryKind.CompositePerimeter] = CompositePerimeter,
+            [GeometryKind.CompositeArea] = CompositeArea,
+            [GeometryKind.Clock] = ClockReading,
         };
     }
 
-    public int KindCount => _kinds.Count;
+    /// <summary>Náhodná úloha z druhov, ktoré patria k zvolenej úrovni.</summary>
+    public MathTask Next()
+    {
+        var kinds = _settings.Profile.GeometryKinds;
+        return Create(kinds[_rng.Next(kinds.Count)]);
+    }
 
-    public MathTask Next() => _kinds[_rng.Next(_kinds.Count)]();
-
-    public MathTask Create(int kind) => _kinds[kind]();
+    public MathTask Create(GeometryKind kind) => _kinds[kind]();
 
     private int Count => _settings.AnswerCount;
 
@@ -251,7 +259,7 @@ public sealed class GeometryGenerator
         v.Cells.AddRange(cells);
 
         var (answers, index) = Choices.Numeric(_rng, cells.Count, new[] { cells.Count + 1, cells.Count - 1, cells.Count + 2 }, 1, w * h, Count);
-        return new MathTask(TaskCategory.Geometry, "Z koľkých štvorčekov je poskladaný tento obrazec?", "Spočítaj štvorčeky", answers, index, $"Obrazec má {cells.Count} štvorčekov.", v);
+        return new MathTask(TaskCategory.Geometry, "Z koľkých štvorčekov je poskladaný tento obrazec?", "Spočítaj štvorčeky", answers, index, $"Obrazec má {cells.Count} {(cells.Count is >= 2 and <= 4 ? "štvorčeky" : "štvorčekov")}.", v);
     }
 
     public MathTask MissingSquares()
@@ -277,6 +285,137 @@ public sealed class GeometryGenerator
 
         var (answers, index) = Choices.Numeric(_rng, missing, new[] { missing + 1, missing - 1, total - missing }, 1, total, Count);
         return new MathTask(TaskCategory.Geometry, "Koľko štvorčekov chýba, aby bol obdĺžnik celý?", "Doplň obdĺžnik", answers, index, $"Celý obdĺžnik má {w} {"×"} {h} = {total} štvorčekov, {total - missing} už je, chýba {missing}.", v);
+    }
+
+    // ---- Obsah a zložené útvary ------------------------------------------
+
+    public MathTask RectangleArea()
+    {
+        int w = _rng.Next(3, 9), h = _rng.Next(2, 7);
+        int area = w * h;
+
+        var v = Visual(VisualKind.Grid);
+        v.GridWidth = w;
+        v.GridHeight = h;
+        v.ShowEmptyCells = true;
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                v.Cells.Add((x, y));
+            }
+        }
+
+        var preferred = new[] { 2 * (w + h), area + 1, area - 1, area + w, area - h, w + h };
+        var (answers, index) = Choices.Numeric(_rng, area, preferred, 1, 200, Count, " cm²");
+        return new MathTask(TaskCategory.Geometry, "Aký obsah má obdĺžnik? Jeden štvorček má 1 cm².", "Obsah = ?", answers, index, $"Vynásob strany: {w} {"×"} {h} = {area} cm²", v);
+    }
+
+    public MathTask SquareSideFromPerimeter()
+    {
+        int side = _rng.Next(2, 26);
+        int perimeter = 4 * side;
+
+        var v = Visual(VisualKind.Polygon);
+        v.Points.AddRange(new[] { (0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0) });
+        v.Labels.Add(new VisualLabel(0.5, 1.18, "? cm"));
+
+        var preferred = new[] { perimeter / 2, side + 1, side - 1, side + 2, perimeter - 4, side * 2 };
+        var (answers, index) = Choices.Numeric(_rng, side, preferred, 1, 200, Count, " cm");
+        return new MathTask(TaskCategory.Geometry, $"Obvod štvorca je {perimeter} cm. Aká dlhá je jedna strana?", "Strana = ?", answers, index, $"Štvorec má 4 rovnaké strany: {perimeter} : 4 = {side} cm", v);
+    }
+
+    public MathTask CompositePerimeter()
+    {
+        var (v, sides) = LShape();
+        int perimeter = sides.Sum();
+        int width = sides[4], height = sides[5];
+
+        var preferred = new[] { perimeter - sides[2], perimeter - sides[1], perimeter + 2, perimeter - 2, width * height, perimeter + 10 };
+        var (answers, index) = Choices.Numeric(_rng, perimeter, preferred, 1, 300, Count, " cm");
+        string explanation = string.Join(" + ", sides) + $" = {perimeter} cm (rovnako ako obvod obdĺžnika {width} {"×"} {height})";
+        return new MathTask(TaskCategory.Geometry, "Aký je obvod tohto útvaru? Sčítaj všetky strany.", "Obvod = ?", answers, index, explanation, v);
+    }
+
+    public MathTask CompositeArea()
+    {
+        var (v, sides) = LShape();
+        int width = sides[4], height = sides[5], cutW = sides[2], cutH = sides[1];
+        int whole = width * height, cut = cutW * cutH, area = whole - cut;
+
+        var preferred = new[] { whole, sides.Sum(), area + cutW, area - cutH, area + 1, area + 10 };
+        var (answers, index) = Choices.Numeric(_rng, area, preferred, 1, 300, Count, " cm²");
+        string explanation = $"Celý obdĺžnik {width} {"×"} {height} = {whole} cm², chýbajúci roh {cutW} {"×"} {cutH} = {cut} cm², {whole} {"−"} {cut} = {area} cm²";
+        return new MathTask(TaskCategory.Geometry, "Aký obsah má tento útvar? Je to obdĺžnik bez rohu.", "Obsah = ?", answers, index, explanation, v);
+    }
+
+    /// <summary>Útvar v tvare L: obdĺžnik W x H bez pravého horného rohu cutW x cutH.
+    /// Vráti dĺžky strán v poradí: hore, zárez dole, zárez doprava, vpravo, dole, vľavo.</summary>
+    private (ShapeVisual Visual, int[] Sides) LShape()
+    {
+        // Útvar je naležato, aby sa popisy strán zmestili vedľa seba.
+        int width = _rng.Next(10, 16), height = _rng.Next(5, 8);
+        int cutW = _rng.Next(4, width - 3), cutH = _rng.Next(2, height - 2);
+        var sides = new[] { width - cutW, cutH, cutW, height - cutH, width, height };
+
+        double W = width, H = height, cw = cutW, ch = cutH;
+        var pts = new[] { (0.0, 0.0), (W - cw, 0.0), (W - cw, ch), (W, ch), (W, H), (0.0, H) };
+
+        var v = Visual(VisualKind.Polygon);
+        v.Points.AddRange(pts);
+
+        // Popisy: vonkajšie strany zvonku, spodok zárezu dovnútra útvaru, aby sa neprekrývali.
+        const double dx = 2.3, dy = 1.1;
+        v.Labels.Add(new VisualLabel((W - cw) / 2, -dy, $"{sides[0]} cm"));
+        v.Labels.Add(new VisualLabel(W - cw + dx, ch / 2, $"{sides[1]} cm"));
+        v.Labels.Add(new VisualLabel(W - cw / 2, ch + dy, $"{sides[2]} cm"));
+        v.Labels.Add(new VisualLabel(W + dx, (ch + H) / 2, $"{sides[3]} cm"));
+        v.Labels.Add(new VisualLabel(W / 2, H + dy, $"{sides[4]} cm"));
+        v.Labels.Add(new VisualLabel(-dx, H / 2, $"{sides[5]} cm"));
+        return (v, sides);
+    }
+
+    // ---- Hodiny -----------------------------------------------------------
+
+    /// <summary>Koľko je hodín na ciferníku: Ľahké celé hodiny, Stredné aj štvrťhodiny, vyššie po 5 minútach.</summary>
+    public MathTask ClockReading()
+    {
+        var level = _settings.Profile.Level;
+        int hour = _rng.Next(1, 13);
+        int minute = level switch
+        {
+            Difficulty.Easy => 0,
+            Difficulty.Medium => _rng.Next(4) * 15,
+            _ => _rng.Next(12) * 5,
+        };
+
+        var v = Visual(VisualKind.Clock);
+        v.Points.Add((0.0, 0.0));
+        v.Radius = 1.0;
+        v.ClockHour = hour;
+        v.ClockMinute = minute;
+
+        static string Time(int h, int m) => $"{(h + 11) % 12 + 1}:{m:00}";
+
+        // Typické chyby: zamenené ručičky, o hodinu vedľa, zlé minúty.
+        int swappedHour = minute == 0 ? 12 : minute / 5;
+        var wrong = new[]
+        {
+            Time(swappedHour, hour % 12 * 5),
+            Time(hour + 1, minute),
+            Time(hour - 1, minute),
+            Time(hour, (minute + 30) % 60),
+            Time(hour, (minute + 15) % 60),
+            Time(hour + 2, minute),
+            Time(hour, (minute + 45) % 60),
+        };
+        string correct = Time(hour, minute);
+        var (answers, index) = Choices.FromOptions(_rng, correct, wrong, Count);
+
+        string explanation = minute == 0
+            ? $"Malá ručička ukazuje na {hour}, veľká na 12: je presne {correct}"
+            : $"Malá ručička je pri {hour}, veľká ukazuje {minute} minút: je {correct}";
+        return new MathTask(TaskCategory.Geometry, "Koľko je hodín?", "Pozri sa na hodiny", answers, index, explanation, v);
     }
 
     // ---- Pomocné ----------------------------------------------------------

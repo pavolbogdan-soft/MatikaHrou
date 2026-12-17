@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using MatikaHrou.Logic;
 using MatikaHrou.UI;
@@ -7,6 +8,9 @@ namespace MatikaHrou;
 /// <summary>Koreň hry: drží nastavenia a prepína obrazovky (menu, hra, výsledky).</summary>
 public partial class Main : Control
 {
+    private const string SettingsPath = "user://settings.cfg";
+    private const string HistoryPath = "user://task_history.txt";
+
     private readonly GameSettings _settings = new();
     private readonly TaskGenerator _generator;
     private Confetti _confetti = null!;
@@ -20,6 +24,8 @@ public partial class Main : Control
     public override void _Ready()
     {
         Theme = UiStyle.CreateTheme();
+        LoadSettings();
+        LoadHistory();
 
         var background = new Background();
         AddChild(background);
@@ -32,13 +38,49 @@ public partial class Main : Control
         ShowMenu();
     }
 
-    public void ShowMenu() => SetScreen(new MenuScreen().Setup(_settings, StartGame));
+    public void ShowMenu()
+    {
+        SaveHistory();
+        SetScreen(new MenuScreen().Setup(_settings, StartGame, SaveSettings));
+    }
 
     public void StartGame(GameMode mode) =>
         SetScreen(new GameScreen().Setup(mode, _settings, _generator, _confetti, (score, total) => ShowResults(mode, score, total), ShowMenu));
 
-    private void ShowResults(GameMode mode, int score, int total) =>
+    private void ShowResults(GameMode mode, int score, int total)
+    {
+        SaveHistory();
         SetScreen(new ResultScreen().Setup(score, total, _confetti, () => StartGame(mode), ShowMenu));
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest)
+        {
+            SaveHistory();
+        }
+    }
+
+    /// <summary>Načíta históriu zobrazených úloh, aby sa ani po reštarte hry úlohy príliš neopakovali.</summary>
+    private void LoadHistory()
+    {
+        if (!FileAccess.FileExists(HistoryPath))
+        {
+            return;
+        }
+
+        using var file = FileAccess.Open(HistoryPath, FileAccess.ModeFlags.Read);
+        if (file is not null)
+        {
+            _generator.History.Import(file.GetAsText().Split('\n'));
+        }
+    }
+
+    private void SaveHistory()
+    {
+        using var file = FileAccess.Open(HistoryPath, FileAccess.ModeFlags.Write);
+        file?.StoreString(string.Join("\n", _generator.History.Export()));
+    }
 
     private void SetScreen(Control screen)
     {
@@ -50,5 +92,38 @@ public partial class Main : Control
 
         screen.Modulate = new Color(1, 1, 1, 0);
         screen.CreateTween().TweenProperty(screen, "modulate:a", 1.0f, 0.25);
+    }
+
+    /// <summary>Načíta naposledy zvolenú úroveň a počet úloh (zatiaľ jednoduchý súbor, neskôr databáza).</summary>
+    private void LoadSettings()
+    {
+        var config = new ConfigFile();
+        if (config.Load(SettingsPath) != Error.Ok)
+        {
+            return;
+        }
+
+        string level = (string)config.GetValue("game", "difficulty", _settings.Difficulty.ToString());
+        if (Enum.TryParse(level, out Difficulty difficulty) && Enum.IsDefined(difficulty))
+        {
+            _settings.Difficulty = difficulty;
+        }
+
+        _settings.Parentheses = (bool)config.GetValue("game", "parentheses", false);
+
+        int tasks = (int)config.GetValue("game", "tasks_per_round", _settings.TasksPerRound);
+        if (Array.IndexOf(GameSettings.RoundSizes, tasks) >= 0)
+        {
+            _settings.TasksPerRound = tasks;
+        }
+    }
+
+    private void SaveSettings()
+    {
+        var config = new ConfigFile();
+        config.SetValue("game", "difficulty", _settings.Difficulty.ToString());
+        config.SetValue("game", "tasks_per_round", _settings.TasksPerRound);
+        config.SetValue("game", "parentheses", _settings.Parentheses);
+        config.Save(SettingsPath);
     }
 }
