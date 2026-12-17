@@ -20,6 +20,7 @@ public partial class MenuScreen : Control
     private readonly ChoiceGroup _types = new();
     private readonly ChoiceGroup _levels = new();
     private readonly ChoiceGroup _playModes = new();
+    private SettingsDialog? _settingsDialog;
 
     public MenuScreen Setup(GameSettings settings, Action<GameMode> onStart, Action onSettingsChanged)
     {
@@ -220,7 +221,12 @@ public partial class MenuScreen : Control
         };
         options.AddChild(parenButton);
 
-        row.AddChild(new Control { CustomMinimumSize = new Vector2(20, 0) });
+        var settingsButton = UiStyle.MakeButton("Nastavenia", UiStyle.Purple, 26, new Vector2(200, 80));
+        settingsButton.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        settingsButton.Pressed += OpenSettings;
+        row.AddChild(settingsButton);
+
+        row.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0) });
 
         var start = UiStyle.MakeButton("Štart  ▶", UiStyle.Green, 44, new Vector2(300, 96));
         start.Pressed += () => _onStart?.Invoke(_settings.TaskType);
@@ -228,6 +234,38 @@ public partial class MenuScreen : Control
         row.AddChild(start);
 
         return row;
+    }
+
+    // ---- Nastavenia -----------------------------------------------------------------
+
+    private void OpenSettings()
+    {
+        if (_settingsDialog is not null)
+        {
+            return;
+        }
+
+        _settingsDialog = new SettingsDialog().Setup(_settings, () => _onSettingsChanged?.Invoke(), CloseSettings);
+        AddChild(_settingsDialog);
+        _settingsDialog.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
+
+    private void CloseSettings()
+    {
+        _settingsDialog?.QueueFree();
+        _settingsDialog = null;
+    }
+
+    /// <summary>Tlačidlo Späť: zatvorí otvorené Nastavenia. Vráti false, ak nebolo čo zatvoriť.</summary>
+    public bool HandleBack()
+    {
+        if (_settingsDialog is null)
+        {
+            return false;
+        }
+
+        CloseSettings();
+        return true;
     }
 
     private void UpdateParenButton(Button button)

@@ -77,16 +77,19 @@ public partial class Main : Control
         }
     }
 
-    /// <summary>Tlačidlo Späť (Android): zatvorí otázku, v hre najprv otvorené okno, z hry a výsledkov vráti do menu, z menu sa opýta na odchod.</summary>
+    /// <summary>Tlačidlo Späť (Android): zatvorí otázku, v menu otvorené Nastavenia, v hre najprv otvorené okno, z hry a výsledkov vráti do menu, z menu sa opýta na odchod.</summary>
     private void OnGoBack()
     {
         if (_quitDialog is not null)
         {
             CloseQuitDialog();
         }
-        else if (_screen is MenuScreen)
+        else if (_screen is MenuScreen menu)
         {
-            AskQuit();
+            if (!menu.HandleBack())
+            {
+                AskQuit();
+            }
         }
         else if (_screen is GameScreen game && game.HandleBack())
         {
@@ -183,6 +186,9 @@ public partial class Main : Control
             _settings.PlayMode = mode;
         }
 
+        _settings.HintPromptEnabled = (bool)config.GetValue("hints", "prompt", _settings.HintPromptEnabled);
+        _settings.HintPromptSeconds = (int)config.GetValue("hints", "prompt_seconds", _settings.HintPromptSeconds);
+
         int tasks = (int)config.GetValue("game", "tasks_per_round", _settings.TasksPerRound);
         if (Array.IndexOf(GameSettings.RoundSizes, tasks) >= 0)
         {
@@ -198,6 +204,8 @@ public partial class Main : Control
         config.SetValue("game", "parentheses", _settings.Parentheses);
         config.SetValue("game", "task_type", _settings.TaskType.ToString());
         config.SetValue("game", "play_mode", _settings.PlayMode.ToString());
+        config.SetValue("hints", "prompt", _settings.HintPromptEnabled);
+        config.SetValue("hints", "prompt_seconds", _settings.HintPromptSeconds);
         config.Save(SettingsPath);
     }
 }
