@@ -4,6 +4,15 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [0.6.0] - 2026-12-17
+
+### Pridané
+- Výber herného režimu v menu: Testovanie, Skúšanie s učením a Učenie, každý s vlastnou farbou.
+
+### Zmenené
+- Nové usporiadanie hlavného menu v krokoch: 1. Čo chceš trénovať?, 2. Aká ťažká má byť hra?, 3. Ako chceš hrať?
+- `QuitDialog` je teraz univerzálny `ConfirmDialog` pre všetky potvrdzovacie otázky.
+
 ## [0.5.1] - 2026-12-17
 
 ### Opravené

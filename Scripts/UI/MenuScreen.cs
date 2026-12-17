@@ -91,14 +91,14 @@ public partial class MenuScreen : Control
             var button = UiStyle.MakeButton("", color, 24, new Vector2(272, 104));
             var box = MakeButtonBox(button);
 
-            if (symbols[i] is null)
+            if (symbols[i] is string symbol)
             {
-                var icon = new GeometryIcon { SizeFlagsHorizontal = SizeFlags.ShrinkCenter, Scale = new Vector2(0.75f, 0.75f) };
-                box.AddChild(icon);
+                box.AddChild(UiStyle.MakeLabel(symbol, 38, Colors.White, 8, color.Darkened(0.45f)));
             }
             else
             {
-                box.AddChild(UiStyle.MakeLabel(symbols[i], 38, Colors.White, 8, color.Darkened(0.45f)));
+                var icon = new GeometryIcon { SizeFlagsHorizontal = SizeFlags.ShrinkCenter, Scale = new Vector2(0.75f, 0.75f) };
+                box.AddChild(icon);
             }
 
             box.AddChild(UiStyle.MakeLabel(captions[i], 22, Colors.White, 6, color.Darkened(0.45f)));
