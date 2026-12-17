@@ -60,7 +60,7 @@ public partial class Main : Control
     public override void _Notification(int what)
     {
         // Na Androide sa okno nezatvára: aplikácia sa pozastaví a systém ju môže kedykoľvek ukončiť.
-        if (what == NotificationWMCloseRequest || what == NotificationApplicationPaused || what == NotificationApplicationFocusOut)
+        if (what == NotificationApplicationPaused || what == NotificationApplicationFocusOut)
         {
             SaveHistory();
         }

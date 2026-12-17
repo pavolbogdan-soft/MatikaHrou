@@ -5,7 +5,7 @@
     <RootNamespace>MatikaHrou</RootNamespace>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <Version>0.5.0</Version>
+    <Version>0.5.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <!-- Unit tests live in their own project. -->

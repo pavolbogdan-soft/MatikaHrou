@@ -4,6 +4,11 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [0.5.1] - 2026-12-17
+
+### Opravené
+- Hlavné okno sa na Windows opäť dá zavrieť krížikom. Zatvorenie okna znova zobrazí otázku „Chceš naozaj odísť?“ (chyba z verzie 0.4.0, #74).
+
 ## [0.5.0] - 2026-12-17
 
 ### Pridané
