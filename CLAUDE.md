@@ -38,7 +38,7 @@
 - Každý PR musí zvýšiť `<Version>` v `MatikaHrou.csproj` oproti `main` podľa [Semantic Versioning](https://semver.org/lang/cs/) a pridať do `CHANGELOG.md` sekciu `## [X.Y.Z] - RRRR-MM-DD` so zmenami (Pridané / Zmenené / Opravené). Po merge CI vytvorí GitHub Release a ponechá len posledné dva.
   - **Patch** (X.Y.**Z**) je štandard: opravy a drobné zmeny. Check `version` navrhuje patch.
   - **Minor** (X.**Y**.0) pri novej funkcii.
-  - **Major** (**X**.0.0) pri breaking change: zmena správania hry alebo ovládania, nekompatibilné uložené dáta či nastavenia, odstránená funkcia. Od 1.0.0 (funkčný prototyp režimov hry) platí naplno.
+  - **Major** (**X**.0.0) pri breaking change: zmena správania hry alebo ovládania, nekompatibilné uložené dáta či nastavenia, odstránená funkcia.
 
 ## Bezpečnosť
 - Žiadne heslá, tokeny, kľúče ani pracovné údaje v kóde, commitoch ani v popise PR.

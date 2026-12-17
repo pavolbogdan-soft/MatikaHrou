@@ -4,6 +4,8 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+Pravidlá verzií: **patch** pre opravy a drobné zmeny, **minor** pre novú funkciu, **major** pre breaking change (zmena správania alebo ovládania, nekompatibilné uložené dáta či nastavenia, odstránená funkcia). Verzie do 2.3.2 boli spätne prečíslované podľa týchto pravidiel, pôvodné čísla (a tagy na GitHube `v0.x.y`) sú uvedené pri každej sekcii.
+
 ## [3.0.0] - 2026-12-17
 
 Breaking change: správanie hry sa mení podľa zvoleného režimu (napr. v Testovaní bez nápovedy a bez okamžitej spätnej väzby).
@@ -21,13 +23,27 @@ Breaking change: správanie hry sa mení podľa zvoleného režimu (napr. v Test
 - Tlačidlo Späť v hre najprv zatvorí otvorenú otázku alebo vysvetlenie.
 - Verzovanie podľa Semantic Versioning: štandardne patch, nová funkcia minor, breaking change major; check `version` navrhuje patch.
 
-## [0.6.1] - 2026-12-17
+## [2.3.3] - 2026-12-17
+
+### Zmenené
+- Spätné prečíslovanie histórie verzií podľa Semantic Versioning: hra má od prvého hrateľného vydania verziu 1.0.0, zmena ovládania pri zavedení úrovní je major (2.0.0), nové funkcie sú minor, opravy a úpravy dokumentácie patch.
+- Zdvojená sekcia pôvodnej verzie 0.4.0 je opravená, popisuje len to, čo naozaj pribudlo.
+
+## [2.3.2] - 2026-12-17 (pôvodne 0.6.1, PR #78)
 
 ### Zmenené
 - Šablóna PR: pri verzii pripomína pravidlo funkcia = minor, oprava = patch, pribudla kontrola uvedených issues a kontrola, že v kóde ani v popise PR nie sú heslá, tokeny ani kľúče.
 - `CLAUDE.md`: nová sekcia Bezpečnosť.
 
-## [0.6.0] - 2026-12-17
+## [2.3.1] - 2026-12-17 (pôvodne 0.5.2, PR #77)
+
+### Pridané
+- Workflow `.github/workflows/pr-issues.yml`: popis PR sa dopĺňa automaticky. Čísla issues zozbiera z názvu PR, názvu vetvy a commit správ, otvorené issue zapíše ako „Closes #N“ (každé na samostatnom riadku), epic a už zatvorené issue ako „Refs #N“. PR otvorený bez šablóny (napr. z GitKrakenu) dostane šablónu doplnenú.
+
+### Zmenené
+- Šablóna PR a `CLAUDE.md` popisujú automatické dopĺňanie issues.
+
+## [2.3.0] - 2026-12-17 (pôvodne 0.6.0, PR #76)
 
 ### Pridané
 - Výber herného režimu v menu: Testovanie, Skúšanie s učením a Učenie, každý s vlastnou farbou.
@@ -36,19 +52,12 @@ Breaking change: správanie hry sa mení podľa zvoleného režimu (napr. v Test
 - Nové usporiadanie hlavného menu v krokoch: 1. Čo chceš trénovať?, 2. Aká ťažká má byť hra?, 3. Ako chceš hrať?
 - `QuitDialog` je teraz univerzálny `ConfirmDialog` pre všetky potvrdzovacie otázky.
 
-## [0.5.2] - 2026-12-17
-
-### Pridané
-- Workflow `.github/workflows/pr-issues.yml`: popis PR sa dopĺňa automaticky. Čísla issues zozbiera z názvu PR, názvu vetvy a commit správ, otvorené issue zapíše ako „Closes #N“ (každé na samostatnom riadku), epic a už zatvorené issue ako „Refs #N“. PR otvorený bez šablóny (napr. z GitKrakenu) dostane šablónu doplnenú.
-
-### Zmenené
-- Šablóna PR a `CLAUDE.md` popisujú automatické dopĺňanie issues.
-## [0.5.1] - 2026-12-17
+## [2.2.2] - 2026-12-17 (pôvodne 0.5.1, PR #75)
 
 ### Opravené
-- Hlavné okno sa na Windows opäť dá zavrieť krížikom. Zatvorenie okna znova zobrazí otázku „Chceš naozaj odísť?“ (chyba z verzie 0.4.0, #74).
+- Hlavné okno sa na Windows opäť dá zavrieť krížikom. Zatvorenie okna znova zobrazí otázku „Chceš naozaj odísť?“ (chyba z verzie 2.2.0, #74).
 
-## [0.5.0] - 2026-12-17
+## [2.2.1] - 2026-12-17 (pôvodne 0.5.0, PR #73)
 
 ### Pridané
 - Šablóna pull requestu `.github/pull_request_template.md`: každé uzatvárané issue na samostatnom riadku „Closes #N“, epic ako „Refs #N“, kontrola verzie, changelogu, testov a Androidu.
@@ -56,18 +65,16 @@ Breaking change: správanie hry sa mení podľa zvoleného režimu (napr. v Test
 ### Zmenené
 - `CLAUDE.md`: commit správy uvádzajú issue ID a popis PR vychádza zo šablóny.
 
-## [0.4.0] - 2026-12-17
-- Pridané: export preset „Android“ (arm64, APK) v `export_presets.cfg`.
-- Tlačidlo Späť na Androide vráti z hry a z výsledkov do menu.
-- Pred ukončením hry sa zobrazí otázka „Chceš naozaj odísť?“ s tlačidlami Áno a Nie (tlačidlo Späť v menu na Androide aj zatvorenie okna na Windows).
-- Pravidlá pre multiplatformový vývoj (Windows a Android) v `CLAUDE.md`.
+## [2.2.0] - 2026-12-17 (pôvodne 0.4.0, PR #71)
 
-## [0.3.0] - 2026-12-17
+### Pridané
+- Pred ukončením hry sa zobrazí otázka „Chceš naozaj odísť?“ s tlačidlami Áno a Nie (tlačidlo Späť v menu na Androide aj zatvorenie okna na Windows).
+
+## [2.1.0] - 2026-12-17 (pôvodne 0.3.0, PR #70)
 
 ### Pridané
 - Príprava na Android (#63): export preset „Android“ (arm64, APK) v `export_presets.cfg`.
-- Tlačidlo Späť na Androide vráti z hry a z výsledkov do menu.
-- Pred ukončením hry sa zobrazí otázka „Chceš naozaj odísť?“ s tlačidlami Áno a Nie (tlačidlo Späť v menu na Androide aj zatvorenie okna na Windows).
+- Tlačidlo Späť na Androide vráti z hry a z výsledkov do menu, z menu hru ukončí.
 - Pravidlá pre multiplatformový vývoj (Windows a Android) v `CLAUDE.md`.
 
 ### Zmenené
@@ -75,7 +82,10 @@ Breaking change: správanie hry sa mení podľa zvoleného režimu (napr. v Test
 
 ### Opravené
 - História úloh sa ukladá aj pri pozastavení hry (prepnutie do inej aplikácie na mobile), nielen pri zatvorení okna.
-## [0.2.0] - 2026-12-16
+
+## [2.0.0] - 2026-12-16 (pôvodne 0.2.0, PR #64)
+
+Breaking change: ručné nastavenia rozsahu počtov a najväčšieho činiteľa nahradil výber úrovne a zmenilo sa ovládanie klávesmi.
 
 ### Pridané
 - Päť úrovní obtiažnosti: Ľahké, Stredné, Ťažké, Expert a Mudrc. Úroveň sa vyberá v menu farebnými tlačidlami a hra si ju zapamätá.
@@ -101,7 +111,7 @@ Breaking change: správanie hry sa mení podľa zvoleného režimu (napr. v Test
 ### Opravené
 - Správny tvar slova v texte „Obrazec má 3 štvorčeky“.
 
-## [0.1.0] - 2026-12-16
+## [1.0.0] - 2026-12-16 (pôvodne 0.1.0, PR #1)
 
 ### Pridané
 - Hra v Godot 4.8 (.NET) a C# s hlavným menu, hernou obrazovkou a obrazovkou s výsledkami.
