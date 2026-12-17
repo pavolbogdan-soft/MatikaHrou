@@ -31,6 +31,7 @@ public sealed partial class ArithmeticGenerator
 
         int left, right;
         string leftText, explanation;
+        string[] steps;
         if (expression)
         {
             bool add = _rng.Next(2) == 0;
@@ -51,6 +52,7 @@ public sealed partial class ArithmeticGenerator
             right = equal ? left : Other(left, max);
             leftText = $"{a} {(add ? "+" : Minus)} {b}";
             explanation = $"{leftText} = {left}, {Relation(left, right)}";
+            steps = new[] { $"{leftText} = {left}", $"Porovnaj čísla {left} a {right}.", Capitalize(Relation(left, right)) };
         }
         else
         {
@@ -58,11 +60,12 @@ public sealed partial class ArithmeticGenerator
             right = equal ? left : Other(left, max);
             leftText = left.ToString();
             explanation = Relation(left, right);
+            steps = new[] { $"Porovnaj čísla {left} a {right}.", Capitalize(Relation(left, right)) };
         }
 
         string correct = left < right ? "<" : left > right ? ">" : "=";
         var (answers, index) = Choices.FromOptions(_rng, correct, CompareSigns, CompareSigns.Length);
-        return new MathTask(TaskCategory.AddSub, "Doplň znamienko <, > alebo =", $"{leftText}   ?   {right}", answers, index, explanation);
+        return new MathTask(TaskCategory.AddSub, "Doplň znamienko <, > alebo =", $"{leftText}   ?   {right}", answers, index, explanation, steps: steps);
     }
 
     private int Other(int value, int max)
@@ -298,4 +301,6 @@ public sealed partial class ArithmeticGenerator
         var (answers, index) = Choices.Numeric(_rng, correct, preferred.Where(v => v != correct && v > 0), 1, 100000, Count, " " + unit);
         return new MathTask(TaskCategory.MulDiv, "Premeň jednotky:", question, answers, index, explanation);
     }
+
+    private static string Capitalize(string text) => text.Length == 0 ? text : char.ToUpper(text[0]) + text[1..];
 }

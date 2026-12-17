@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Godot;
 using MatikaHrou.Logic;
 
@@ -16,12 +15,7 @@ public partial class GameScreen : Control
 {
     private static readonly Color[] AnswerColors = { UiStyle.Coral, UiStyle.Teal, UiStyle.Orange, UiStyle.Purple, UiStyle.Blue, UiStyle.Pink };
     private static readonly string[] Praise = { "Výborne!", "Super!", "Bravo!", "Paráda!", "Si jednotka!", "Skvelé!", "Presne tak!" };
-    private const int PracticeAttempts = 3;
     private const int MaxTypedDigits = 4;
-
-    /// <summary>Prvá ponuka nápovedy po nečinnosti a ďalšia po odmietnutí (sekundy).</summary>
-    private const double IdleFirstDelay = 7.0;
-    private const double IdleRepeatDelay = 5.0;
 
     private GameMode _mode;
     private PlayMode _playMode;
@@ -57,15 +51,11 @@ public partial class GameScreen : Control
     private MathTask _task = null!;
     private int _index;
     private int _score;
-    private int _attempts;
     private bool _locked;
     private bool _typed;
     private string _entry = "";
-    private int _hintsUsed;
-    private List<string> _steps = new();
-    private List<string> _hints = new();
-    private double _idle;
-    private double _idleDelay = IdleFirstDelay;
+    private TaskAttempt _attempt = null!;
+    private readonly IdleTimer _idle = new();
     private readonly List<string> _mistakes = new();
 
     public GameScreen Setup(GameMode mode, GameSettings settings, TaskGenerator generator, Confetti confetti, Action<int, int, IReadOnlyList<string>> onFinished, Action onMenu)
@@ -257,7 +247,7 @@ public partial class GameScreen : Control
     private void LoadTask()
     {
         _task = _generator.Next(_mode);
-        _attempts = 0;
+        _attempt = new TaskAttempt(_task, _playMode);
         _locked = false;
         _typed = _settings.Profile.TypedAnswer && _task.NumericAnswer is not null;
         _entry = "";
@@ -305,12 +295,10 @@ public partial class GameScreen : Control
         _nextButton.Visible = false;
 
         CloseOverlay();
-        _hintsUsed = 0;
         _hintLabel.Text = "";
         _hintLabel.Visible = false;
-        _idle = 0;
-        _idleDelay = IdleFirstDelay;
-        BuildHints();
+        _idle.Enabled = _attempt.Rules.HintOnIdle;
+        _idle.Restart();
         UpdateAttempts();
         UpdateHintButton();
 
@@ -330,26 +318,27 @@ public partial class GameScreen : Control
         }
 
         var button = _answerButtons[index];
+        bool correct = index == _task.CorrectIndex;
+        int fontSize = button.GetThemeFontSize("font_size");
         if (_playMode == PlayMode.Test)
         {
-            UiStyle.StyleButton(button, UiStyle.Blue, button.GetThemeFontSize("font_size"));
+            // Testovanie neprezradí, či bola odpoveď správna.
+            UiStyle.StyleButton(button, UiStyle.Blue, fontSize);
             UiStyle.Bounce(button, 1.08f);
-            SubmitTest(index == _task.CorrectIndex, _task.Answers[index]);
-            return;
         }
-
-        if (index == _task.CorrectIndex)
+        else if (correct)
         {
-            UiStyle.StyleButton(button, UiStyle.Green, button.GetThemeFontSize("font_size"));
+            UiStyle.StyleButton(button, UiStyle.Green, fontSize);
             UiStyle.Bounce(button, 1.12f);
-            OnCorrect(button);
-            return;
+        }
+        else
+        {
+            button.Disabled = true;
+            UiStyle.StyleButton(button, UiStyle.Grey, fontSize);
+            UiStyle.Shake(button);
         }
 
-        button.Disabled = true;
-        UiStyle.StyleButton(button, UiStyle.Grey, button.GetThemeFontSize("font_size"));
-        UiStyle.Shake(button);
-        OnWrong();
+        Submit(correct, _task.Answers[index], button);
     }
 
     // ---- Odpoveď písaním ----------------------------------------------------
@@ -389,25 +378,25 @@ public partial class GameScreen : Control
             return;
         }
 
+        bool correct = int.Parse(_entry) == _task.NumericAnswer;
+        string given = _entry + _task.AnswerUnit;
         if (_playMode == PlayMode.Test)
         {
             UiStyle.Bounce(_entryPanel, 1.08f);
-            SubmitTest(int.Parse(_entry) == _task.NumericAnswer, _entry + _task.AnswerUnit);
-            return;
         }
-
-        if (int.Parse(_entry) == _task.NumericAnswer)
+        else if (correct)
         {
             ShowEntry(UiStyle.Green.Darkened(0.15f));
             UiStyle.Bounce(_entryPanel, 1.12f);
-            OnCorrect(_entryPanel);
-            return;
+        }
+        else
+        {
+            UiStyle.Shake(_entryPanel);
+            _entry = "";
+            ShowEntry(UiStyle.Text);
         }
 
-        UiStyle.Shake(_entryPanel);
-        _entry = "";
-        ShowEntry(UiStyle.Text);
-        OnWrong();
+        Submit(correct, given, _entryPanel);
     }
 
     private void ShowEntry(Color color)
@@ -422,7 +411,7 @@ public partial class GameScreen : Control
     {
         _locked = true;
         UpdateHintButton();
-        bool alone = _attempts == 0 && _hintsUsed == 0;
+        bool alone = _attempt.SolvedAlone;
         _confetti?.Burst(source.GlobalPosition + source.Size / 2, alone ? 50 : 20);
 
         if (alone)
@@ -438,8 +427,7 @@ public partial class GameScreen : Control
         }
 
         // Učenie ukáže postup vždy, Skúšanie s učením len keď hráč potreboval pomoc.
-        bool explain = _playMode == PlayMode.Learn || (_playMode == PlayMode.Practice && !alone);
-        if (explain)
+        if (_attempt.ShowExplanation)
         {
             int index = _index;
             await ToSignal(GetTree().CreateTimer(0.9), SceneTreeTimer.SignalName.Timeout);
@@ -455,34 +443,43 @@ public partial class GameScreen : Control
         ScheduleNext((alone ? 1.6 : 2.2) + Math.Min(2.0, _task.Explanation.Length / 40.0));
     }
 
-    /// <summary>Nesprávna odpoveď v režimoch Skúšanie s učením a Učenie.</summary>
-    private void OnWrong()
+    /// <summary>Vyhodnotí odpoveď podľa pravidiel režimu (pokusy počíta <see cref="TaskAttempt"/>).</summary>
+    private void Submit(bool correct, string given, Control source)
     {
-        _attempts++;
-        UpdateAttempts();
-
-        if (_playMode == PlayMode.Learn)
+        if (_playMode == PlayMode.Test)
         {
-            SetFeedback("Ešte raz! Ak si nevieš rady, stlač Nápoveda.", UiStyle.Orange.Darkened(0.25f));
+            SubmitTest(correct, given);
             return;
         }
 
-        if (_attempts < PracticeAttempts)
+        switch (_attempt.Submit(correct))
         {
-            string text = _attempts == 1 ? "Ešte raz! Skús inú odpoveď." : "Ešte raz! Pomôcť ti môže nápoveda.";
-            SetFeedback(text, UiStyle.Orange.Darkened(0.25f));
-            return;
-        }
+            case AttemptResult.Correct:
+                OnCorrect(source);
+                break;
 
-        // Po tretej chybe sa správna odpoveď ponúkne, ale neukáže sama.
-        SetFeedback("Nevadí, aj to sa stáva!", UiStyle.Coral.Darkened(0.3f));
-        ShowDialog("Chceš vidieť celú správnu odpoveď?", RevealAnswer,
-            () => SetFeedback("Dobre, skús to ešte raz!", UiStyle.Orange.Darkened(0.25f)));
+            case AttemptResult.OfferAnswer:
+                // Po tretej chybe sa správna odpoveď ponúkne, ale neukáže sama.
+                UpdateAttempts();
+                SetFeedback("Nevadí, aj to sa stáva!", UiStyle.Coral.Darkened(0.3f));
+                ShowDialog("Chceš vidieť celú správnu odpoveď?", RevealAnswer,
+                    () => SetFeedback("Dobre, skús to ešte raz!", UiStyle.Orange.Darkened(0.25f)));
+                break;
+
+            default:
+                UpdateAttempts();
+                string text = _playMode == PlayMode.Learn ? "Ešte raz! Ak si nevieš rady, stlač Nápoveda."
+                    : _attempt.Mistakes == 1 ? "Ešte raz! Skús inú odpoveď."
+                    : "Ešte raz! Pomôcť ti môže nápoveda.";
+                SetFeedback(text, UiStyle.Orange.Darkened(0.25f));
+                break;
+        }
     }
 
     /// <summary>Testovanie: odpoveď sa len zapíše, správnosť sa ukáže až vo výsledkoch.</summary>
     private void SubmitTest(bool correct, string given)
     {
+        _attempt.Submit(correct);
         _locked = true;
         if (correct)
         {
@@ -501,6 +498,7 @@ public partial class GameScreen : Control
     /// <summary>Ukáže správnu odpoveď a postup (po 3. chybe na žiadosť, v Učení na konci nápovedy).</summary>
     private void RevealAnswer()
     {
+        _attempt.RevealAnswer();
         _locked = true;
         UpdateHintButton();
         if (_typed)
@@ -533,77 +531,15 @@ public partial class GameScreen : Control
 
     private void UpdateAttempts()
     {
-        _attemptsLabel.Text = _playMode switch
-        {
-            PlayMode.Test => "",
-            PlayMode.Practice => new string('●', Math.Max(0, PracticeAttempts - _attempts)) + new string('○', Math.Min(PracticeAttempts, _attempts)),
-            _ => "",
-        };
+        int max = _attempt.Rules.MaxAttempts ?? 0;
+        int left = Math.Max(0, max - _attempt.Mistakes);
+        _attemptsLabel.Text = _playMode == PlayMode.Practice ? new string('●', left) + new string('○', max - left) : "";
     }
-
-    /// <summary>
-    /// Prototyp nápovedy z vysvetlenia úlohy: 1. tip, 2. prvý krok, 3. celý postup s „?“ namiesto výsledku.
-    /// Presnejšia logika (HintLadder, SolutionSteps) príde z odloženej vetvy.
-    /// </summary>
-    private void BuildHints()
-    {
-        _steps = Regex.Split(_task.Explanation, @",\s+(?=(?:potom|preto|lebo)\s)")
-            .Select(step => step.Trim())
-            .Where(step => step.Length > 0)
-            .Select(step => char.ToUpper(step[0]) + step[1..])
-            .ToList();
-        if (_steps.Count == 0)
-        {
-            _steps.Add(_task.Explanation);
-        }
-
-        // Porovnávanie: vysvetlenie končí vzťahom („4 je menej ako 6“), ktorý by prezradil znamienko.
-        bool signs = _task.Answers.All(a => a is "<" or ">" or "=");
-        var hintSteps = signs
-            ? _steps.Select(step => step.Contains(", ") ? step[..step.LastIndexOf(", ")] : "Vypočítaj obe strany.").ToList()
-            : _steps;
-
-        string tip = _task.Question.Contains('(') ? "Najprv vypočítaj to, čo je v zátvorke."
-            : _task.Visual is not null ? "Pozorne si prezri obrázok a prečítaj si zadanie."
-            : _steps.Count > 1 ? "Rieš to po krokoch, jeden za druhým."
-            : _task.Question.Contains('×') ? "Násobenie je opakované sčítanie. Pomôž si príkladom, ktorý už poznáš."
-            : _task.Question.Contains(':') ? "Delenie je opak násobenia."
-            : "Pomôž si rozkladom čísel na desiatky a jednotky.";
-
-        if (signs)
-        {
-            tip = "Najprv vypočítaj ľavú stranu, potom ju porovnaj s pravou.";
-        }
-
-        _hints = new List<string> { tip, Mask(hintSteps[0]), string.Join("\n", hintSteps.Select(Mask)) }.Distinct().ToList();
-    }
-
-    /// <summary>
-    /// Skryje v nápovede správnu odpoveď. Číslo, ktoré je aj v zadaní (2 v príklade 1 × 2), sa skryje len
-    /// ako výsledok za „=“, inak všade (aj „lebo 23 × 2 = 46“ pri odpovedi 23).
-    /// </summary>
-    private string Mask(string text)
-    {
-        var tokens = Regex.IsMatch(_task.CorrectAnswer, @"^\d+:\d+$") || !Regex.IsMatch(_task.CorrectAnswer, @"\d")
-            ? new[] { _task.CorrectAnswer }
-            : Regex.Matches(_task.CorrectAnswer, @"\d+").Select(m => m.Value).ToArray();
-        foreach (string token in tokens)
-        {
-            string whole = $@"(?<!\w){Regex.Escape(token)}(?!\w)";
-            text = Regex.IsMatch(_task.Question, whole)
-                ? Regex.Replace(text, $@"=\s*{Regex.Escape(token)}(?!\w)", "= ?")
-                : Regex.Replace(text, whole, "?");
-        }
-
-        return text;
-    }
-
-    private bool HintAvailable => _hintsUsed < _hints.Count;
 
     private void UpdateHintButton()
     {
-        bool learnReveal = _playMode == PlayMode.Learn && !HintAvailable;
-        _hintButton.Visible = _playMode != PlayMode.Test && !_locked && (HintAvailable || learnReveal);
+        bool learnReveal = _playMode == PlayMode.Learn && !_attempt.CanHint && !_attempt.Finished;
+        _hintButton.Visible = !_locked && (_attempt.CanHint || learnReveal);
         _hintButton.Text = learnReveal ? "Ukáž riešenie" : "Nápoveda";
     }
 
@@ -614,7 +550,7 @@ public partial class GameScreen : Control
             return;
         }
 
-        if (HintAvailable)
+        if (_attempt.CanHint)
         {
             ShowNextHint();
         }
@@ -626,13 +562,14 @@ public partial class GameScreen : Control
 
     private void ShowNextHint()
     {
-        if (!HintAvailable)
+        int level = _attempt.HintsUsed + 1;
+        string? hint = _attempt.NextHint();
+        if (hint is null)
         {
             return;
         }
 
-        _hintLabel.Text = $"Nápoveda {_hintsUsed + 1}/{_hints.Count}:  {_hints[_hintsUsed]}";
-        _hintsUsed++;
+        _hintLabel.Text = $"Nápoveda {level}/{_attempt.Hints.Count}:  {hint}";
         _hintLabel.Visible = true;
         UiStyle.Bounce(_hintLabel, 1.06f);
         UpdateHintButton();
@@ -651,7 +588,7 @@ public partial class GameScreen : Control
     {
         CloseOverlay();
         string question = _task.Visual is null ? _task.Question : _task.Prompt;
-        var screen = new ExplanationScreen().Setup(question, _steps, _task.CorrectAnswer, () => { CloseOverlay(); then(); });
+        var screen = new ExplanationScreen().Setup(question, _task.Steps, _task.CorrectAnswer, () => { CloseOverlay(); then(); });
         OpenOverlay(screen, screen.Continue);
     }
 
@@ -668,7 +605,7 @@ public partial class GameScreen : Control
         _overlay?.QueueFree();
         _overlay = null;
         _overlayBack = null;
-        _idle = 0;
+        _idle.Activity();
     }
 
     /// <summary>Tlačidlo Späť: zavrie otvorenú otázku alebo vysvetlenie. Vráti false, ak nič otvorené nie je.</summary>
@@ -683,25 +620,18 @@ public partial class GameScreen : Control
         return true;
     }
 
-    // ---- Nečinnosť (Skúšanie s učením) ---------------------------------------------------
+    // ---- Nečinnosť -----------------------------------------------------------------------
 
     public override void _Process(double delta)
     {
-        if (_playMode != PlayMode.Practice || _locked || _overlay is not null || !HintAvailable)
+        if (_locked || _overlay is not null || !_attempt.CanHint || !_idle.Tick(delta))
         {
             return;
         }
 
-        _idle += delta;
-        if (_idle < _idleDelay)
-        {
-            return;
-        }
-
-        _idle = 0;
         ShowDialog("Chceš si pomôcť nápovedou?",
-            () => { _idleDelay = IdleFirstDelay; ShowNextHint(); },
-            () => _idleDelay = IdleRepeatDelay);
+            () => { _idle.Accepted(); ShowNextHint(); },
+            _idle.Declined);
     }
 
     /// <summary>Každý dotyk, klik alebo kláves vynuluje čakanie na ponuku nápovedy.</summary>
@@ -709,7 +639,7 @@ public partial class GameScreen : Control
     {
         if (@event is InputEventScreenTouch { Pressed: true } or InputEventMouseButton { Pressed: true } or InputEventKey { Pressed: true })
         {
-            _idle = 0;
+            _idle.Activity();
         }
     }
 
