@@ -35,3 +35,6 @@
 
 ## Verzie
 - Každý PR musí zvýšiť `<Version>` v `MatikaHrou.csproj` oproti `main` (štandardne minor) a pridať do `CHANGELOG.md` sekciu `## [X.Y.Z] - RRRR-MM-DD` so zmenami (Pridané / Zmenené / Opravené). Po merge CI vytvorí GitHub Release a ponechá len posledné dva.
+
+## Bezpečnosť
+- Žiadne heslá, tokeny, kľúče ani pracovné údaje v kóde, commitoch ani v popise PR.
