@@ -4,6 +4,14 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [3.2.0] - 2026-12-17
+
+### Pridané
+- Nastavenia v hlavnom menu (#83): prepínač „Ponúkať nápovedu“ (Áno/Nie) a čas, po ktorom sa hra spýta na nápovedu, od 3 do 60 sekúnd (tlačidlá −5, −1, +1, +5). Nastavenie sa ukladá a okno zatvorí aj tlačidlo Späť.
+
+### Opravené
+- Výzva „Chceš si pomôcť nápovedou?“ sa zobrazovala príliš skoro (#83). Predvolený čas je teraz 15 s namiesto 7 s a po „Nie“ sa hra spýta znova po rovnakom čase, nie už po 5 s.
+
 ## [3.1.0] - 2026-12-17
 
 ### Pridané

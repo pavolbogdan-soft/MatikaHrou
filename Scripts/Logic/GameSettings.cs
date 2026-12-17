@@ -18,6 +18,18 @@ public sealed class GameSettings
     /// <summary>Precvičovanie zátvoriek: k počítaniu sa primiešajú úlohy so zátvorkami aj na ľahších úrovniach.</summary>
     public bool Parentheses { get; set; }
 
+    /// <summary>Ponúkať nápovedu otázkou po chvíli nečinnosti.</summary>
+    public bool HintPromptEnabled { get; set; } = true;
+
+    private int _hintPromptSeconds = IdleTimer.DefaultSeconds;
+
+    /// <summary>Po koľkých sekundách nečinnosti sa hra spýta na nápovedu (3 až 60).</summary>
+    public int HintPromptSeconds
+    {
+        get => _hintPromptSeconds;
+        set => _hintPromptSeconds = IdleTimer.Clamp(value);
+    }
+
     /// <summary>Počet úloh v jednom kole.</summary>
     public int TasksPerRound { get; set; } = 10;
 

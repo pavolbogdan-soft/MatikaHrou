@@ -297,7 +297,8 @@ public partial class GameScreen : Control
         CloseOverlay();
         _hintLabel.Text = "";
         _hintLabel.Visible = false;
-        _idle.Enabled = _attempt.Rules.HintOnIdle;
+        _idle.Enabled = _attempt.Rules.HintOnIdle && _settings.HintPromptEnabled;
+        _idle.Interval = _settings.HintPromptSeconds;
         _idle.Restart();
         UpdateAttempts();
         UpdateHintButton();

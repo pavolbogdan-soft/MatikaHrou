@@ -129,32 +129,31 @@ public class PlayModeTests
     // ---------------------------------------------------------------- časovač nečinnosti
 
     [Fact]
-    public void IdleTimer_OffersHintAfterSevenSeconds()
+    public void IdleTimer_DefaultOffersHintAfterFifteenSeconds()
     {
         var timer = new IdleTimer();
-        Assert.False(timer.Tick(6.9));
+        Assert.Equal(15, IdleTimer.DefaultSeconds);
+        Assert.False(timer.Tick(14.9));
         Assert.True(timer.Tick(0.2));
         Assert.True(timer.Waiting);
         // Kým je otázka otvorená, znova sa nespýta.
-        Assert.False(timer.Tick(30));
+        Assert.False(timer.Tick(100));
     }
 
     [Fact]
-    public void IdleTimer_AsksAgainAfterFiveSecondsWhenDeclined()
+    public void IdleTimer_AsksAgainAfterSameIntervalWhenDeclined()
     {
-        var timer = new IdleTimer();
-        Assert.True(timer.Tick(7));
+        var timer = new IdleTimer { Interval = 10 };
+        Assert.True(timer.Tick(10));
         timer.Declined();
-        Assert.False(timer.Tick(4.9));
+        Assert.False(timer.Tick(9.9));
         Assert.True(timer.Tick(0.2));
-        timer.Declined();
-        Assert.True(timer.Tick(5));
     }
 
     [Fact]
     public void IdleTimer_ActivityResetsCountdown()
     {
-        var timer = new IdleTimer();
+        var timer = new IdleTimer { Interval = 7 };
         Assert.False(timer.Tick(6));
         timer.Activity();
         Assert.False(timer.Tick(6));
@@ -162,20 +161,35 @@ public class PlayModeTests
     }
 
     [Fact]
-    public void IdleTimer_AcceptAndNewTaskRestoreFullDelay()
+    public void IdleTimer_AcceptAndNewTaskStartOver()
     {
-        var timer = new IdleTimer();
-        timer.Tick(7);
-        timer.Declined();
-        timer.Tick(5);
+        var timer = new IdleTimer { Interval = 5 };
+        Assert.True(timer.Tick(5));
         timer.Accepted();
-        Assert.Equal(IdleTimer.FirstDelay, timer.Delay);
-        Assert.False(timer.Tick(6));
-
-        timer.Declined();
-        timer.Restart();
-        Assert.Equal(IdleTimer.FirstDelay, timer.Delay);
         Assert.False(timer.Waiting);
+        Assert.False(timer.Tick(4));
+
+        timer.Restart();
+        Assert.False(timer.Tick(4.9));
+        Assert.True(timer.Tick(0.1));
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(2, 3)]
+    [InlineData(3, 3)]
+    [InlineData(30, 30)]
+    [InlineData(60, 60)]
+    [InlineData(61, 60)]
+    [InlineData(500, 60)]
+    public void IdleTimer_IntervalStaysBetweenThreeAndSixtySeconds(int requested, int expected)
+    {
+        var timer = new IdleTimer { Interval = requested };
+        Assert.Equal(expected, timer.Interval);
+        Assert.Equal(expected, timer.Delay);
+
+        var settings = new GameSettings { HintPromptSeconds = requested };
+        Assert.Equal(expected, settings.HintPromptSeconds);
     }
 
     [Fact]
@@ -183,6 +197,14 @@ public class PlayModeTests
     {
         var timer = new IdleTimer { Enabled = false };
         Assert.False(timer.Tick(100));
+    }
+
+    [Fact]
+    public void Settings_HintPromptIsOnWithFifteenSecondsByDefault()
+    {
+        var settings = new GameSettings();
+        Assert.True(settings.HintPromptEnabled);
+        Assert.Equal(IdleTimer.DefaultSeconds, settings.HintPromptSeconds);
     }
 
     // ---------------------------------------------------------------- postup a nápoveda
