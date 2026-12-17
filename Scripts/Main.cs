@@ -15,6 +15,7 @@ public partial class Main : Control
     private readonly TaskGenerator _generator;
     private Confetti _confetti = null!;
     private Control? _screen;
+    private QuitDialog? _quitDialog;
 
     public Main()
     {
@@ -24,8 +25,9 @@ public partial class Main : Control
     public override void _Ready()
     {
         Theme = UiStyle.CreateTheme();
-        // Späť na Androide rieši OnGoBack, nech hru nezavrie uprostred kola.
+        // Späť (Android) aj zatvorenie okna (Windows) rieši hra sama, aby sa vždy opýtala, či naozaj odísť.
         GetTree().QuitOnGoBack = false;
+        GetTree().AutoAcceptQuit = false;
         LoadSettings();
         LoadHistory();
 
@@ -62,19 +64,28 @@ public partial class Main : Control
         {
             SaveHistory();
         }
+        else if (what == NotificationWMCloseRequest)
+        {
+            // Zatvorenie okna (Windows): najprv sa opýta, či naozaj odísť.
+            SaveHistory();
+            AskQuit();
+        }
         else if (what == NotificationWMGoBackRequest)
         {
             OnGoBack();
         }
     }
 
-    /// <summary>Tlačidlo Späť (Android): z hry a výsledkov do menu, z menu ukončí hru.</summary>
+    /// <summary>Tlačidlo Späť (Android): zatvorí otázku, z hry a výsledkov vráti do menu, z menu sa opýta na odchod.</summary>
     private void OnGoBack()
     {
-        if (_screen is MenuScreen)
+        if (_quitDialog is not null)
         {
-            SaveHistory();
-            GetTree().Quit();
+            CloseQuitDialog();
+        }
+        else if (_screen is MenuScreen)
+        {
+            AskQuit();
         }
         else
         {
@@ -82,6 +93,29 @@ public partial class Main : Control
         }
     }
 
+    private void AskQuit()
+    {
+        if (_quitDialog is not null)
+        {
+            return;
+        }
+
+        _quitDialog = new QuitDialog().Setup(Quit, CloseQuitDialog);
+        AddChild(_quitDialog);
+        _quitDialog.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
+
+    private void CloseQuitDialog()
+    {
+        _quitDialog?.QueueFree();
+        _quitDialog = null;
+    }
+
+    private void Quit()
+    {
+        SaveHistory();
+        GetTree().Quit();
+    }
     /// <summary>Načíta históriu zobrazených úloh, aby sa ani po reštarte hry úlohy príliš neopakovali.</summary>
     private void LoadHistory()
     {
