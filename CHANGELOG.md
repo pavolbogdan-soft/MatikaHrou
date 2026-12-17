@@ -4,6 +4,12 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [0.6.1] - 2026-12-17
+
+### Zmenené
+- Šablóna PR: pri verzii pripomína pravidlo funkcia = minor, oprava = patch, pribudla kontrola uvedených issues a kontrola, že v kóde ani v popise PR nie sú heslá, tokeny ani kľúče.
+- `CLAUDE.md`: nová sekcia Bezpečnosť.
+
 ## [0.6.0] - 2026-12-17
 
 ### Pridané
