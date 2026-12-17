@@ -26,10 +26,36 @@ public static class UiStyle
 
     public static Color LevelColor(Difficulty level) => LevelColors[(int)level % LevelColors.Length];
 
-    /// <summary>Farebný štítok so zvolenou úrovňou, napr. „Úroveň: Stredné“.</summary>
-    public static PanelContainer MakeLevelBadge(DifficultyProfile profile, int fontSize = 26)
+    /// <summary>Farba každého režimu hry (Testovanie, Skúšanie s učením, Učenie).</summary>
+    public static readonly Color[] PlayModeColors = { Coral, Blue, Green };
+
+    public static Color PlayModeColor(PlayMode mode) => PlayModeColors[(int)mode % PlayModeColors.Length];
+
+    public static string PlayModeName(PlayMode mode) => mode switch
     {
-        var color = LevelColor(profile.Level);
+        PlayMode.Test => "Testovanie",
+        PlayMode.Practice => "Skúšanie s učením",
+        _ => "Učenie",
+    };
+
+    public static string PlayModeDescription(PlayMode mode) => mode switch
+    {
+        PlayMode.Test => "1 pokus, bez nápovedy",
+        PlayMode.Practice => "3 pokusy, nápoveda",
+        _ => "Nápoveda a postup vždy",
+    };
+
+    /// <summary>Farebný štítok so zvolenou úrovňou, napr. „Úroveň: Stredné“.</summary>
+    public static PanelContainer MakeLevelBadge(DifficultyProfile profile, int fontSize = 26) =>
+        MakeBadge("Úroveň:", profile.Name, LevelColor(profile.Level), fontSize);
+
+    /// <summary>Farebný štítok so zvoleným režimom, napr. „Režim: Učenie“.</summary>
+    public static PanelContainer MakePlayModeBadge(PlayMode mode, int fontSize = 26) =>
+        MakeBadge("Režim:", PlayModeName(mode), PlayModeColor(mode), fontSize);
+
+    /// <summary>Farebný štítok „popis: hodnota“.</summary>
+    public static PanelContainer MakeBadge(string caption, string value, Color color, int fontSize = 26)
+    {
         var box = new StyleBoxFlat
         {
             BgColor = color,
@@ -49,8 +75,8 @@ public static class UiStyle
         var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 8);
         panel.AddChild(row);
-        row.AddChild(MakeLabel("Úroveň:", fontSize - 6, Colors.White, 4, color.Darkened(0.45f)));
-        row.AddChild(MakeLabel(profile.Name, fontSize, Colors.White, 6, color.Darkened(0.45f)));
+        row.AddChild(MakeLabel(caption, fontSize - 6, Colors.White, 4, color.Darkened(0.45f)));
+        row.AddChild(MakeLabel(value, fontSize, Colors.White, 6, color.Darkened(0.45f)));
         return panel;
     }
 

@@ -3,14 +3,16 @@ using Godot;
 
 namespace MatikaHrou.UI;
 
-/// <summary>Otázka pred ukončením hry: „Chceš naozaj odísť?“ s tlačidlami Áno a Nie.</summary>
-public partial class QuitDialog : Control
+/// <summary>Otázka s tlačidlami Áno a Nie, napr. „Chceš naozaj odísť?“ alebo „Chceš si pomôcť nápovedou?“.</summary>
+public partial class ConfirmDialog : Control
 {
+    private string _question = "Chceš naozaj odísť?";
     private Action? _onYes;
     private Action? _onNo;
 
-    public QuitDialog Setup(Action onYes, Action onNo)
+    public ConfirmDialog Setup(Action onYes, Action onNo, string? question = null)
     {
+        _question = question ?? _question;
         _onYes = onYes;
         _onNo = onNo;
         return this;
@@ -30,14 +32,14 @@ public partial class QuitDialog : Control
         center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         var panel = UiStyle.MakePanel(0.97f);
-        panel.CustomMinimumSize = new Vector2(560, 0);
+        panel.CustomMinimumSize = new Vector2(620, 0);
         center.AddChild(panel);
 
         var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         column.AddThemeConstantOverride("separation", 32);
         panel.AddChild(column);
 
-        column.AddChild(UiStyle.MakeLabel("Chceš naozaj odísť?", 48, UiStyle.Purple, 10, wrap: true));
+        column.AddChild(UiStyle.MakeLabel(_question, 48, UiStyle.Purple, 10, wrap: true));
 
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         buttons.AddThemeConstantOverride("separation", 32);

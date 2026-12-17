@@ -9,6 +9,12 @@ public sealed class GameSettings
     /// <summary>Rozsahy a typy úloh pre zvolenú úroveň.</summary>
     public DifficultyProfile Profile => DifficultyProfile.For(Difficulty);
 
+    /// <summary>Typ úloh (sčítanie, násobenie, geometria, mix).</summary>
+    public GameMode TaskType { get; set; } = GameMode.AddSub;
+
+    /// <summary>Režim hry: Testovanie, Skúšanie s učením alebo Učenie.</summary>
+    public PlayMode PlayMode { get; set; } = PlayMode.Practice;
+
     /// <summary>Precvičovanie zátvoriek: k počítaniu sa primiešajú úlohy so zátvorkami aj na ľahších úrovniach.</summary>
     public bool Parentheses { get; set; }
 

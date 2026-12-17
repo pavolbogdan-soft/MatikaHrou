@@ -15,7 +15,7 @@ public partial class Main : Control
     private readonly TaskGenerator _generator;
     private Confetti _confetti = null!;
     private Control? _screen;
-    private QuitDialog? _quitDialog;
+    private ConfirmDialog? _quitDialog;
 
     public Main()
     {
@@ -100,7 +100,7 @@ public partial class Main : Control
             return;
         }
 
-        _quitDialog = new QuitDialog().Setup(Quit, CloseQuitDialog);
+        _quitDialog = new ConfirmDialog().Setup(Quit, CloseQuitDialog);
         AddChild(_quitDialog);
         _quitDialog.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
