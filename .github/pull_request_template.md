@@ -1,0 +1,23 @@
+## Čo sa mení
+
+<!-- Krátky popis zmeny. -->
+
+## Uzatvára issues
+
+<!-- Každé issue na samostatnom riadku s vlastným kľúčovým slovom, inak GitHub zatvorí len prvé.
+     Správne:   Closes #14
+                Closes #15
+     Nesprávne: Closes #14, #15 -->
+
+Closes #
+
+## Súvisí s
+
+<!-- Issues, ktoré PR len posúva, ale neuzatvára (napr. epic): „Refs #13“. -->
+
+## Kontrola
+
+- [ ] `<Version>` v `MatikaHrou.csproj` je vyššia ako na `main`
+- [ ] `CHANGELOG.md` má sekciu `## [X.Y.Z] - RRRR-MM-DD`
+- [ ] `dotnet test tests/MatikaHrou.Tests` prechádza
+- [ ] Funguje na Windows aj Android (dotyk, tlačidlo Späť, layout 1280×800)
