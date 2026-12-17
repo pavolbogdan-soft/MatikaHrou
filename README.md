@@ -50,4 +50,4 @@ Testy: `dotnet test tests/MatikaHrou.Tests`
 - Verzia je v `<Version>` v `MatikaHrou.csproj`.
 - Každý PR musí verziu zvýšiť oproti `main` (štandardne minor: 0.1.0 → 0.2.0). Zmeny každej verzie sa zapisujú do [CHANGELOG.md](CHANGELOG.md). Oboje kontroluje CI job `version` (`tools/check-version.ps1`).
 - CI job `build` zbuildí solution a spustí testy.
-- Po merge do `main` CI vyexportuje hru pre Windows a vytvorí GitHub Release `vX.Y.Z` so ZIPom a poznámkami z changelogu. Ponechajú sa len posledné dva releasy (aktuálny + predchádzajúci), staršie sa aj s tagom zmažú.
+- Po merge do `main` CI vyexportuje hru pre Windows (ZIP) a Android (testovacie debug APK pre arm64) a vytvorí GitHub Release `vX.Y.Z` s oboma súbormi a poznámkami z changelogu. Ručne cez „Run workflow“ sa dá export spustiť aj na inej vetve, súbory sa vtedy uložia ako artefakty behu. Ponechajú sa len posledné dva releasy (aktuálny + predchádzajúci), staršie sa aj s tagom zmažú.

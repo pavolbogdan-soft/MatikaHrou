@@ -4,6 +4,16 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [3.5.0] - 2026-12-17
+
+### Pridané
+- Android APK v GitHub Release (prvá časť #82, súvisí #68). Po merge do `main` CI okrem Windows zipu zostaví aj testovací (debug) `MatikaHrou-X.Y.Z-android.apk` pre arm64 a priloží ho k releasu, takže sa hra dá stiahnuť a vyskúšať priamo v mobile. Kľúč na podpis sa generuje v CI a drží sa v cache Actions, v repozitári nie je.
+- Export pre Windows aj Android sa dá spustiť ručne cez „Run workflow“ na ľubovoľnej vetve, súbory sa uložia ako artefakty behu.
+
+### Zmenené
+- Zapnutý import textúr ETC2/ASTC, ktorý Android export vyžaduje.
+- Verzia APK (`version/name`, `version/code`) sa v CI berie z `<Version>`, takže novšie APK sa dá nainštalovať cez staršie.
+
 ## [3.4.0] - 2026-12-17
 
 ### Pridané

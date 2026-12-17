@@ -51,17 +51,14 @@ jobs:
       - name: Run tests
         run: dotnet test tests/MatikaHrou.Tests -c Release --no-build
 
-  # After a merge to main: export the game for Windows, publish it as GitHub Release vX.Y.Z
-  # and keep only the newest two releases (current + previous).
-  release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  # Exports the game for Windows (zip) and Android (debug APK). Runs after a merge to main
+  # (for the release) and on manual "Run workflow", so a branch can be tried before merging.
+  # Both files are uploaded as workflow artifacts.
+  export:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
       VERSION: ${{ needs.build.outputs.version }}
     steps:
       - uses: actions/checkout@v6
@@ -70,6 +67,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      # Godot's Android export signs the APK with apksigner, which needs a JDK 17.
+      # The Android SDK (build-tools, platform-tools) is preinstalled on ubuntu-latest in $ANDROID_HOME.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Cache Godot and export templates
         id: godot-cache
         uses: actions/cache@v4
@@ -77,9 +81,9 @@ jobs:
           path: |
             ~/godot
             ~/.local/share/godot/export_templates
-          key: godot-${{ env.GODOT_VERSION }}-mono-windows
+          key: godot-${{ env.GODOT_VERSION }}-mono-windows-android
 
-      - name: Install Godot and Windows export templates
+      - name: Install Godot and export templates (Windows, Android)
         if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
@@ -89,7 +93,49 @@ jobs:
           curl -sSfL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
           dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono
           mkdir -p "$dest"
-          unzip -q -j /tmp/templates.tpz templates/version.txt templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe -d "$dest"
+          unzip -q -j /tmp/templates.tpz templates/version.txt \
+            templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe \
+            templates/android_debug.apk templates/android_release.apk -d "$dest"
+          rm /tmp/godot.zip /tmp/templates.tpz
+
+      # Test signing key for the debug APK. It is generated in CI (never committed) and kept in the
+      # Actions cache, so a newer APK installs over the older one. If the cache expires, a new key is
+      # made and the old app has to be uninstalled first. A real release key from GitHub Secrets is #82.
+      - name: Cache Android debug keystore
+        id: keystore-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/android-keystore
+          key: android-debug-keystore-v1
+
+      - name: Create Android debug keystore
+        if: steps.keystore-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/android-keystore
+          keytool -genkeypair -v -keystore ~/android-keystore/debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Configure Godot for Android export
+        run: |
+          # Editor settings (SDK and JDK paths). The file name depends on the Godot version, write both forms.
+          mkdir -p ~/.config/godot
+          for f in editor_settings-4.tres "editor_settings-${GODOT_VERSION}.tres"; do
+            printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' \
+              "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/$f
+          done
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/android-keystore/debug.keystore"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+          # APK version from <Version>: name = X.Y.Z, code = X*10000 + Y*100 + Z (must grow with every release).
+          IFS=. read -r major minor patch <<< "$VERSION"
+          code=$((major * 10000 + minor * 100 + patch))
+          sed -i -e "s/^version\/code=.*/version\/code=${code}/" \
+                 -e "s/^version\/name=.*/version\/name=\"${VERSION}\"/" export_presets.cfg
+          grep -E '^version/(code|name)=' export_presets.cfg
 
       - name: Export game for Windows
         run: |
@@ -100,6 +146,42 @@ jobs:
           test -f build/windows/MatikaHrou.exe
           (cd build/windows && zip -qr "../../MatikaHrou-${VERSION}-win-x64.zip" .)
 
+      - name: Export game for Android (debug APK)
+        run: |
+          godot=~/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64
+          mkdir -p build/android
+          "$godot" --headless --path . --export-debug "Android" "build/android/MatikaHrou-${VERSION}-android.apk"
+          test -f "build/android/MatikaHrou-${VERSION}-android.apk"
+          mv "build/android/MatikaHrou-${VERSION}-android.apk" .
+          ls -l MatikaHrou-*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MatikaHrou-${{ env.VERSION }}
+          path: |
+            MatikaHrou-${{ env.VERSION }}-win-x64.zip
+            MatikaHrou-${{ env.VERSION }}-android.apk
+          if-no-files-found: error
+
+  # After a merge to main: publish the exported files as GitHub Release vX.Y.Z
+  # and keep only the newest two releases (current + previous).
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, export]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: MatikaHrou-${{ env.VERSION }}
+
       - name: Create release
         run: |
           tag="v${VERSION}"
@@ -109,8 +191,9 @@ jobs:
           fi
           # Release notes = the section of this version from CHANGELOG.md.
           awk -v h="## [${VERSION}]" 'index($0, h) == 1 {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
-          printf '\n---\n`MatikaHrou-%s-win-x64.zip` – rozbaľ a spusti `MatikaHrou.exe`, netreba nič inštalovať.\n' "$VERSION" >> notes.md
-          gh release create "$tag" "MatikaHrou-${VERSION}-win-x64.zip" \
+          printf '\n---\n`MatikaHrou-%s-win-x64.zip` – Windows: rozbaľ a spusti `MatikaHrou.exe`, netreba nič inštalovať.\n' "$VERSION" >> notes.md
+          printf '\n`MatikaHrou-%s-android.apk` – Android (testovacia verzia): stiahni v mobile, otvor a povoľ inštaláciu z tohto zdroja. Ak sa nová verzia nenainštaluje cez starú, starú najprv odinštaluj.\n' "$VERSION" >> notes.md
+          gh release create "$tag" "MatikaHrou-${VERSION}-win-x64.zip" "MatikaHrou-${VERSION}-android.apk" \
             --target "${{ github.sha }}" \
             --title "Matika hrou ${VERSION}" \
             --notes-file notes.md
