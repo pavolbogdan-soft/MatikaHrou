@@ -108,7 +108,7 @@ public partial class Main : Control
         }
         else if (_screen is GameScreen game && game.HandleBack())
         {
-            // Zavrela sa otázka alebo vysvetlenie nad hrou; hra pokračuje.
+            // Zavrela sa otázka, vysvetlenie alebo zápisník nad hrou; hra pokračuje.
         }
         else
         {

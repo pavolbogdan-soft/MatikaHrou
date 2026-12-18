@@ -43,6 +43,9 @@ public partial class GameScreen : Control
     private Label _attemptsLabel = null!;
     private Label _hintLabel = null!;
     private Button _hintButton = null!;
+    private Button _notebookButton = null!;
+    private NotebookPanel _notebook = null!;
+    private readonly List<Button> _keypadKeys = new();
 
     /// <summary>Otvorená otázka alebo vysvetlenie nad hrou; kým je otvorené, hra čaká.</summary>
     private Control? _overlay;
@@ -89,9 +92,22 @@ public partial class GameScreen : Control
 
         column.AddChild(MakeTopBar());
 
+        // Pod lištou je hra a vedľa nej (po otvorení) zápisník, aby zadanie ostalo stále viditeľné.
+        var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        body.AddThemeConstantOverride("separation", 18);
+        column.AddChild(body);
+
+        var game = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        game.AddThemeConstantOverride("separation", 18);
+        body.AddChild(game);
+
+        _notebook = new NotebookPanel().Setup(() => SetNotebookOpen(false));
+        _notebook.Visible = false;
+        body.AddChild(_notebook);
+
         _card = UiStyle.MakePanel();
         _card.SizeFlagsVertical = SizeFlags.ExpandFill;
-        column.AddChild(_card);
+        game.AddChild(_card);
 
         var cardBox = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         cardBox.AddThemeConstantOverride("separation", 8);
@@ -112,11 +128,16 @@ public partial class GameScreen : Control
 
         var feedbackRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(0, 64) };
         feedbackRow.AddThemeConstantOverride("separation", 20);
-        column.AddChild(feedbackRow);
+        game.AddChild(feedbackRow);
 
         _feedbackLabel = UiStyle.MakeLabel("", 30, UiStyle.Text, 8, wrap: true);
         _feedbackLabel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         feedbackRow.AddChild(_feedbackLabel);
+
+        // Zápisník je dostupný vo všetkých režimoch, aj v Testovaní (#56).
+        _notebookButton = UiStyle.MakeButton("Zápisník", UiStyle.Purple, 30, new Vector2(210, 80));
+        _notebookButton.Pressed += () => SetNotebookOpen(true);
+        feedbackRow.AddChild(_notebookButton);
 
         _hintButton = UiStyle.MakeButton("Nápoveda", UiStyle.Yellow.Darkened(0.1f), 30, new Vector2(230, 80));
         _hintButton.Pressed += OnHintPressed;
@@ -129,7 +150,7 @@ public partial class GameScreen : Control
 
         _choiceRow = new HBoxContainer();
         _choiceRow.AddThemeConstantOverride("separation", 20);
-        column.AddChild(_choiceRow);
+        game.AddChild(_choiceRow);
 
         for (int i = 0; i < GameSettings.MaxAnswerCount; i++)
         {
@@ -142,7 +163,7 @@ public partial class GameScreen : Control
         }
 
         _keypadRow = MakeKeypad();
-        column.AddChild(_keypadRow);
+        game.AddChild(_keypadRow);
 
         _generator.Reset();
         LoadTask();
@@ -241,9 +262,30 @@ public partial class GameScreen : Control
                 UiStyle.Bounce(button, 1.08f);
             };
             grid.AddChild(button);
+            _keypadKeys.Add(button);
         }
 
         return row;
+    }
+
+    /// <summary>Otvorí alebo zavrie zápisník vedľa úlohy.</summary>
+    private void SetNotebookOpen(bool open)
+    {
+        _notebook.Visible = open;
+        _notebookButton.Visible = !open;
+
+        // S otvoreným zápisníkom je na hru menej miesta, klávesnica sa zúži, aby sa zmestila do 1280 px.
+        _entryPanel.CustomMinimumSize = new Vector2(open ? 150 : 300, 0);
+        foreach (var key in _keypadKeys)
+        {
+            bool ok = key.Text == "OK";
+            key.CustomMinimumSize = open ? new Vector2(ok ? 96 : 70, 62) : new Vector2(ok ? 110 : 84, 62);
+        }
+
+        if (open)
+        {
+            UiStyle.Bounce(_notebook, 1.02f);
+        }
     }
 
     private void LoadTask()
@@ -297,6 +339,9 @@ public partial class GameScreen : Control
 
         _feedbackLabel.Text = "";
         _nextButton.Visible = false;
+
+        // Poznámky patria k úlohe: pri ďalšej sa zápisník vyčistí, otvorený ostane.
+        _notebook.Clear();
 
         CloseOverlay();
         _hintLabel.Text = "";
@@ -622,12 +667,18 @@ public partial class GameScreen : Control
         _idle.Activity();
     }
 
-    /// <summary>Tlačidlo Späť: zavrie otvorenú otázku alebo vysvetlenie. Vráti false, ak nič otvorené nie je.</summary>
+    /// <summary>Tlačidlo Späť: zavrie otvorenú otázku, vysvetlenie alebo zápisník. Vráti false, ak nič otvorené nie je.</summary>
     public bool HandleBack()
     {
         if (_overlayBack is null)
         {
-            return false;
+            if (!_notebook.Visible)
+            {
+                return false;
+            }
+
+            SetNotebookOpen(false);
+            return true;
         }
 
         _overlayBack();
@@ -718,6 +769,10 @@ public partial class GameScreen : Control
         else if (!_typed && number >= 1)
         {
             OnAnswer(number - 1);
+        }
+        else if (key.Keycode == Key.Escape && _notebook.Visible)
+        {
+            SetNotebookOpen(false);
         }
         else if (key.Keycode == Key.Escape)
         {

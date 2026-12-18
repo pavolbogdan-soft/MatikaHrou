@@ -4,6 +4,14 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [3.6.0] - 2026-12-18
+
+### Pridané
+- Zápisník (#53, #56), zatiaľ UI prototyp. Tlačidlo „Zápisník“ v hre otvorí vedľa úlohy štvorčekový papier, kam si dieťa prstom alebo myšou píše poznámky a medzisúčty. Tlačidlá Späť (posledný ťah) a Vymazať, zatvorenie krížikom, tlačidlom Späť na Androide alebo klávesom `Esc`. Zápisník je dostupný vo všetkých režimoch, aj v Testovaní, a pri ďalšej úlohe sa vyčistí. Zadanie úlohy ostáva viditeľné, klávesnica úrovne Mudrc sa pri otvorenom zápisníku zúži, aby sa zmestila do 1280 px.
+
+### Opravené
+- Do repozitára pridané chýbajúce súbory `.cs.uid`, ktoré Godot vytvoril k skriptom z posledných verzií.
+
 ## [3.5.0] - 2026-12-17
 
 ### Pridané
