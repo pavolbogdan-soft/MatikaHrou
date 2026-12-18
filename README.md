@@ -18,6 +18,7 @@ Jednoduchá farebná hra pre deti na precvičovanie matematiky. Postavená na **
 
 - Typy úloh: **Sčítanie a odčítanie**, **Násobenie a delenie**, **Geometria** a **Mix** všetkého. K počítaniu sa podľa úrovne primiešavajú aj porovnávanie, číselné rady, zaokrúhľovanie, stovky/desiatky/jednotky, dvojnásobok a polovica, premena jednotiek, peniaze a výpočet času. V geometrii pribudli hodiny s ručičkami.
 - Hra si pamätá zobrazené úlohy (aj po vypnutí) a vyberá tie, ktoré sa dlho neukázali, aby sa príklady príliš neopakovali.
+- **Zápisník** vedľa úlohy (vo všetkých režimoch): štvorčekový papier na poznámky a medzisúčty. Pero kreslí prstom alebo myšou, nástroj 123 píše čísla do štvorčekov klávesnicou v hre alebo fyzickou klávesnicou. Späť, Vymaž, pri ďalšej úlohe sa vyčistí.
 - Farebné odpovede, druhý pokus pri chybe, vysvetlenie správneho riešenia, hviezdičky a konfety.
 - Ovládanie myšou alebo klávesmi `1` až `5`, pri úrovni Mudrc `0` až `9`, `Backspace` a `Enter`; `Enter` = ďalej, `Esc` = menu.
 - Voľba **Zátvorky ( )** pridá na precvičovanie úlohy so zátvorkami na každej úrovni, s číslami podľa úrovne.

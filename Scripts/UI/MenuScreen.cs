@@ -11,7 +11,7 @@ public partial class MenuScreen : Control
 {
     private static readonly GameMode[] TaskTypes = { GameMode.AddSub, GameMode.MulDiv, GameMode.Geometry, GameMode.Mix };
     private static readonly Color[] TypeColors = { UiStyle.Coral, UiStyle.Teal, UiStyle.Orange, UiStyle.Purple };
-    private static readonly PlayMode[] PlayModes = { PlayMode.Test, PlayMode.Practice, PlayMode.Learn };
+    private static readonly PlayMode[] PlayModes = { PlayMode.Learn, PlayMode.Practice, PlayMode.Test };
 
     private GameSettings _settings = new();
     private Action<GameMode>? _onStart;
@@ -221,7 +221,7 @@ public partial class MenuScreen : Control
         };
         options.AddChild(parenButton);
 
-        var settingsButton = UiStyle.MakeButton("Nastavenia", UiStyle.Purple, 26, new Vector2(200, 80));
+        var settingsButton = UiStyle.MakeSettingsButton(UiStyle.Purple, 26, new Vector2(200, 80));
         settingsButton.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         settingsButton.Pressed += OpenSettings;
         row.AddChild(settingsButton);

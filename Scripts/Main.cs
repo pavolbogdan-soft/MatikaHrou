@@ -65,7 +65,7 @@ public partial class Main : Control
     }
 
     public void StartGame(GameMode mode) =>
-        SetScreen(new GameScreen().Setup(mode, _settings, _generator, _confetti, round => ShowResults(mode, round), ShowMenu));
+        SetScreen(new GameScreen().Setup(mode, _settings, _generator, _confetti, round => ShowResults(mode, round), ShowMenu, SaveSettings));
 
     private void ShowResults(GameMode mode, RoundResult round)
     {
@@ -108,7 +108,7 @@ public partial class Main : Control
         }
         else if (_screen is GameScreen game && game.HandleBack())
         {
-            // Zavrela sa otázka alebo vysvetlenie nad hrou; hra pokračuje.
+            // Zavrela sa otázka, vysvetlenie alebo zápisník nad hrou; hra pokračuje.
         }
         else
         {

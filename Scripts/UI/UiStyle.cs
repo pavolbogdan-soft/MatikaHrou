@@ -128,6 +128,21 @@ public static class UiStyle
         return button;
     }
 
+    /// <summary>Tlačidlo Nastavenia: ozubené koliesko a nápis.</summary>
+    public static Button MakeSettingsButton(Color color, int fontSize = 26, Vector2? minSize = null)
+    {
+        var button = MakeButton("", color, fontSize, minSize);
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 8);
+        row.AddChild(new GearIcon { CustomMinimumSize = new Vector2(fontSize * 1.25f, fontSize * 1.25f), OutlineColor = color.Darkened(0.45f), HoleColor = color });
+        row.AddChild(MakeLabel("Nastavenia", fontSize, Colors.White, Mathf.Max(4, fontSize / 6), color.Darkened(0.45f)));
+        button.AddChild(row);
+        row.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        // Nápis je v deťoch tlačidla, šírku treba nastaviť podľa nich.
+        button.CustomMinimumSize = new Vector2(Mathf.Max(button.CustomMinimumSize.X, fontSize * 1.25f + 8 + fontSize * 5.4f + 40), button.CustomMinimumSize.Y);
+        return button;
+    }
+
     /// <summary>Farebné "cukríkové" tlačidlo so zaoblenými rohmi a tieňom.</summary>
     public static void StyleButton(Button button, Color color, int fontSize = 30)
     {

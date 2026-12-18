@@ -4,6 +4,19 @@ Všetky podstatné zmeny v projekte Matika hrou. Formát vychádza z [Keep a Cha
 
 Každý PR pridá na začiatok novú sekciu `## [X.Y.Z] - RRRR-MM-DD` s rovnakou verziou ako `<Version>` v `MatikaHrou.csproj`. Kontroluje to CI job `version`.
 
+## [3.6.0] - 2026-12-18
+
+### Pridané
+- Zápisník (#53, #56), zatiaľ UI prototyp. Tlačidlo „Zápisník“ v hre otvorí vedľa úlohy štvorčekový papier na poznámky a medzisúčty. Nástroj **Pero** kreslí prstom alebo myšou. Nástroj **123** píše čísla a znamienka + − = do štvorčekov ako v zošite: ťuk na štvorček a klávesnica v zápisníku, alebo rovno fyzická klávesnica (číslo sa zapíše na ďalší voľný riadok). Tlačidlá Späť (posledný krok) a Vymaž, zatvorenie krížikom, tlačidlom Späť na Androide alebo klávesom `Esc`. Zápisník je dostupný vo všetkých režimoch, aj v Testovaní, a pri ďalšej úlohe sa vyčistí. Zadanie úlohy ostáva viditeľné, klávesnica úrovne Mudrc sa pri otvorenom zápisníku zúži, aby sa zmestila do 1280 px.
+- Nastavenia počas hry (#94): v hornej lište je malé tlačidlo s ozubeným kolieskom „Nastavenia“. Ponuka nápovedy (zapnúť/vypnúť, po koľkých sekundách) sa dá zmeniť aj počas kola, zmena sa hneď uloží a prejaví. Tlačidlo Nastavenia v menu má tiež koliesko.
+
+### Zmenené
+- V menu sú režimy zoradené od najľahšieho: Učenie, Skúšanie s učením, Testovanie.
+
+### Opravené
+- Obsah úlohy sa už neschová za okraj okna. Keď sa po zobrazení nápovedy, pri otvorenom zápisníku alebo v menšom okne úloha nezmestí na výšku či šírku, hra po krokoch zmenší písmo zadania, odpovedí a obrázka, až kým sa všetko zmestí. Pri ďalšej úlohe alebo zmene okna začne znova od plnej veľkosti.
+- Do repozitára pridané chýbajúce súbory `.cs.uid`, ktoré Godot vytvoril k skriptom z posledných verzií.
+
 ## [3.5.0] - 2026-12-17
 
 ### Pridané
