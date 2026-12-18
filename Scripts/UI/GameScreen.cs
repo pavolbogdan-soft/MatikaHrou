@@ -24,6 +24,7 @@ public partial class GameScreen : Control
     private Confetti? _confetti;
     private Action<RoundResult>? _onFinished;
     private Action? _onMenu;
+    private Action? _onSettingsChanged;
 
     private readonly List<Button> _answerButtons = new();
     private Label _progressLabel = null!;
@@ -46,6 +47,14 @@ public partial class GameScreen : Control
     private Button _notebookButton = null!;
     private NotebookPanel _notebook = null!;
     private readonly List<Button> _keypadKeys = new();
+    private VBoxContainer _column = null!;
+
+    /// <summary>Zmenšenie písma a prvkov, aby sa úloha zmestila do okna (dlhá nápoveda, otvorený zápisník, malé okno).</summary>
+    private float _fit = 1f;
+    private int _questionSize = 104;
+    private int _answerSize = 48;
+    private const float MinFit = 0.55f;
+    private const float FitStep = 0.05f;
 
     /// <summary>Otvorená otázka alebo vysvetlenie nad hrou; kým je otvorené, hra čaká.</summary>
     private Control? _overlay;
@@ -62,8 +71,9 @@ public partial class GameScreen : Control
     private TaskAttempt _attempt = null!;
     private readonly IdleTimer _idle = new();
 
-    public GameScreen Setup(GameMode mode, GameSettings settings, TaskGenerator generator, Confetti confetti, Action<RoundResult> onFinished, Action onMenu)
+    public GameScreen Setup(GameMode mode, GameSettings settings, TaskGenerator generator, Confetti confetti, Action<RoundResult> onFinished, Action onMenu, Action? onSettingsChanged = null)
     {
+        _onSettingsChanged = onSettingsChanged;
         _mode = mode;
         _playMode = settings.PlayMode;
         _settings = settings;
@@ -89,6 +99,7 @@ public partial class GameScreen : Control
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 18);
         margin.AddChild(column);
+        _column = column;
 
         column.AddChild(MakeTopBar());
 
@@ -167,12 +178,15 @@ public partial class GameScreen : Control
 
         _generator.Reset();
         LoadTask();
+
+        // Pri zmene veľkosti okna sa prispôsobenie začne odznova (môže sa aj zväčšiť).
+        Resized += ResetFit;
     }
 
     private Control MakeTopBar()
     {
         var bar = new HBoxContainer();
-        bar.AddThemeConstantOverride("separation", 16);
+        bar.AddThemeConstantOverride("separation", 12);
 
         var menu = UiStyle.MakeButton("←  Menu", UiStyle.Blue, 26, new Vector2(150, 58));
         menu.Pressed += () => _onMenu?.Invoke();
@@ -185,6 +199,11 @@ public partial class GameScreen : Control
         _attemptsLabel = UiStyle.MakeLabel("", 30, UiStyle.Blue, 4);
         bar.AddChild(_attemptsLabel);
 
+        // Nastavenia nápovedy sa dajú zmeniť aj počas kola.
+        var settings = UiStyle.MakeSettingsButton(UiStyle.Purple, 20, new Vector2(0, 58));
+        settings.Pressed += OpenSettings;
+        bar.AddChild(settings);
+
         bar.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
 
         _progressLabel = UiStyle.MakeLabel("", 24, UiStyle.Text, 6);
@@ -192,7 +211,7 @@ public partial class GameScreen : Control
 
         _progressBar = new ProgressBar
         {
-            CustomMinimumSize = new Vector2(130, 30),
+            CustomMinimumSize = new Vector2(100, 30),
             ShowPercentage = false,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
@@ -207,7 +226,7 @@ public partial class GameScreen : Control
         _scoreStar = new StarIcon { CustomMinimumSize = new Vector2(56, 56) };
         bar.AddChild(_scoreStar);
         _scoreLabel = UiStyle.MakeLabel("0", 40, UiStyle.Text, 8);
-        _scoreLabel.CustomMinimumSize = new Vector2(80, 0);
+        _scoreLabel.CustomMinimumSize = new Vector2(64, 0);
         bar.AddChild(_scoreLabel);
 
         // V Testovaní sa počas kola neprezrádza, čo bolo správne; hviezdičky až vo výsledkoch.
@@ -268,23 +287,88 @@ public partial class GameScreen : Control
         return row;
     }
 
+    /// <summary>Okno Nastavenia počas hry: zmena sa hneď uloží a prejaví na ponuke nápovedy.</summary>
+    private void OpenSettings()
+    {
+        if (_overlay is not null)
+        {
+            return;
+        }
+
+        var dialog = new SettingsDialog().Setup(_settings, () =>
+        {
+            _onSettingsChanged?.Invoke();
+            _idle.Enabled = _attempt.Rules.HintOnIdle && _settings.HintPromptEnabled;
+            _idle.Interval = _settings.HintPromptSeconds;
+            _idle.Restart();
+        }, CloseOverlay);
+        OpenOverlay(dialog, CloseOverlay);
+    }
+
     /// <summary>Otvorí alebo zavrie zápisník vedľa úlohy.</summary>
     private void SetNotebookOpen(bool open)
     {
+        if (!open)
+        {
+            _notebook.FinishEditing();
+        }
+
         _notebook.Visible = open;
         _notebookButton.Visible = !open;
 
-        // S otvoreným zápisníkom je na hru menej miesta, klávesnica sa zúži, aby sa zmestila do 1280 px.
-        _entryPanel.CustomMinimumSize = new Vector2(open ? 150 : 300, 0);
-        foreach (var key in _keypadKeys)
-        {
-            bool ok = key.Text == "OK";
-            key.CustomMinimumSize = open ? new Vector2(ok ? 96 : 70, 62) : new Vector2(ok ? 110 : 84, 62);
-        }
-
+        // S otvoreným zápisníkom je na hru menej miesta, klávesnica sa zúži (ApplyFit), aby sa zmestila do 1280 px.
         if (open)
         {
             UiStyle.Bounce(_notebook, 1.02f);
+        }
+
+        ResetFit();
+    }
+
+    /// <summary>Začne s plnou veľkosťou; ak sa obsah nezmestí, _Process ju po krokoch zmenší.</summary>
+    private void ResetFit()
+    {
+        _fit = 1f;
+        ApplyFit();
+    }
+
+    private void ApplyFit()
+    {
+        _questionLabel.AddThemeFontSizeOverride("font_size", (int)(_questionSize * _fit));
+        _promptLabel.AddThemeFontSizeOverride("font_size", (int)(32 * Mathf.Max(_fit, 0.75f)));
+        _hintLabel.AddThemeFontSizeOverride("font_size", (int)(28 * Mathf.Max(_fit, 0.75f)));
+        _shapeView.CustomMinimumSize = new Vector2(480, 200) * _fit;
+        foreach (var button in _answerButtons)
+        {
+            button.AddThemeFontSizeOverride("font_size", (int)(_answerSize * _fit));
+        }
+
+        bool open = _notebook.Visible;
+        foreach (var key in _keypadKeys)
+        {
+            bool ok = key.Text == "OK";
+            float width = open ? (ok ? 96 : 70) : (ok ? 110 : 84);
+            key.CustomMinimumSize = new Vector2(Mathf.Max(56, width * _fit), 62);
+        }
+
+        _entryPanel.CustomMinimumSize = new Vector2((open ? 150 : 300) * Mathf.Max(_fit, 0.7f), 0);
+    }
+
+    /// <summary>Ak je obsah väčší ako okno (napr. po zobrazení nápovedy), zmenší ho o krok. Zalamovaný text sa premeria až v ďalšom snímku, preto po krokoch.</summary>
+    private void FitToWindow()
+    {
+        if (_fit <= MinFit)
+        {
+            return;
+        }
+
+        var need = _column.GetCombinedMinimumSize();
+        // Veľkosť obrazovky, nie kontajnera: ten pri pretečení narastie spolu s obsahom.
+        var have = Size - new Vector2(52, 52);
+        if (need.Y > have.Y + 1 || need.X > have.X + 1)
+        {
+            _fit = Mathf.Max(MinFit, _fit - FitStep);
+            ApplyFit();
         }
     }
 
@@ -305,8 +389,7 @@ public partial class GameScreen : Control
         _promptLabel.Text = _task.Prompt;
         bool hasVisual = _task.Visual is not null;
         _questionLabel.Text = _task.Question;
-        int questionSize = hasVisual ? 44 : _task.Question.Length > 18 ? 60 : 104;
-        _questionLabel.AddThemeFontSizeOverride("font_size", questionSize);
+        _questionSize = hasVisual ? 44 : _task.Question.Length > 18 ? 60 : 104;
         _shapeView.Visible = hasVisual;
         _shapeView.Visual = _task.Visual;
 
@@ -336,6 +419,9 @@ public partial class GameScreen : Control
             button.Rotation = 0;
             UiStyle.StyleButton(button, AnswerColors[i % AnswerColors.Length], signs ? 72 : longAnswers ? 34 : 48);
         }
+
+        _answerSize = signs ? 72 : longAnswers ? 34 : 48;
+        ResetFit();
 
         _feedbackLabel.Text = "";
         _nextButton.Visible = false;
@@ -689,6 +775,7 @@ public partial class GameScreen : Control
 
     public override void _Process(double delta)
     {
+        FitToWindow();
         if (_locked || _overlay is not null || !_attempt.CanHint || !_idle.Tick(delta))
         {
             return;
@@ -731,6 +818,13 @@ public partial class GameScreen : Control
     {
         if (_overlay is not null || @event is not InputEventKey { Pressed: true, Echo: false } key)
         {
+            return;
+        }
+
+        // V zápisníku v režime 123 idú čísla z fyzickej klávesnice do zápisníka, nie do odpovede.
+        if (_notebook.Visible && _notebook.HandleKey(key))
+        {
+            GetViewport().SetInputAsHandled();
             return;
         }
 
